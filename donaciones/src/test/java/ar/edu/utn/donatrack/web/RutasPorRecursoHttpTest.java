@@ -2,6 +2,7 @@ package ar.edu.utn.donatrack.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.EscenarioHttp;
@@ -68,6 +69,9 @@ class RutasPorRecursoHttpTest {
     assertEquals(0, escenario.leer(escenario.get("/seguimiento/posiciones", bruno)).size());
     assertEquals(0, escenario.leer(escenario.get("/seguimiento/posiciones", otraEntidad)).size());
 
+    // Control positivo: sin él, las negaciones de abajo pasarían aunque no hubiera avisos.
+    assertTrue(escenario.get("/notificaciones", sofia).body().contains("Comedor Los Pibes"));
+    assertTrue(escenario.get("/notificaciones", comedor).body().contains("Se ha asignado"));
     assertFalse(
         escenario.get("/notificaciones", bruno).body().contains("Comedor Los Pibes"),
         "los avisos de Sofía no le llegan a Bruno");
