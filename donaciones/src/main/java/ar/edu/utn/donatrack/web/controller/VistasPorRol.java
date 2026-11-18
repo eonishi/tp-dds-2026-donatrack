@@ -19,6 +19,7 @@ public final class VistasPorRol {
   private final EntidadVistasController entidad;
   private final AdminVistasController admin;
   private final CatalogoVistasController catalogo;
+  private final LogisticaVistasController logistica;
 
   public VistasPorRol(
       DonacionesRepository donaciones,
@@ -38,6 +39,7 @@ public final class VistasPorRol {
     this.donante = new DonanteVistasController(donaciones, subcategorias);
     this.entidad = new EntidadVistasController(entidades, subcategorias);
     this.catalogo = new CatalogoVistasController(subcategorias);
+    this.logistica = new LogisticaVistasController(flota);
     this.admin =
         new AdminVistasController(
             donaciones,
@@ -56,5 +58,6 @@ public final class VistasPorRol {
     entidad.routes();
     admin.routes();
     catalogo.routes();
+    logistica.routes();
   }
 }

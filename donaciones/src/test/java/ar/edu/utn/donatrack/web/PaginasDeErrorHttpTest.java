@@ -76,7 +76,7 @@ class PaginasDeErrorHttpTest {
   void unaSeccionSinPermisoMuestraEl403() throws Exception {
     String donante = login("donante@donatrack.local", "donante123");
 
-    HttpResponse<String> response = get("/logistica", donante);
+    HttpResponse<String> response = get("/rutas", donante);
 
     assertEquals(403, response.statusCode());
     assertTrue(response.body().contains("No tenés acceso a esta sección"));
@@ -146,7 +146,7 @@ class PaginasDeErrorHttpTest {
       "/dashboard",
       "/donaciones",
       "/necesidades",
-      "/logistica",
+      "/rutas",
       "/catalogo",
       "/vencidas",
       "/asignaciones",

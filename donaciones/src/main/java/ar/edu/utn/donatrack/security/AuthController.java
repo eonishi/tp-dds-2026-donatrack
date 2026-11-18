@@ -32,8 +32,6 @@ public final class AuthController {
     get("/dashboard", this::dashboard, CON_SESION);
     get("/donaciones", ctx -> panel(ctx, "donaciones", "Donaciones"), CON_SESION);
     get("/necesidades", ctx -> panel(ctx, "necesidades", "Necesidades"), CON_SESION);
-    // Los repartidores no usan esta web: operan desde su aplicación contra logística.
-    get("/logistica", ctx -> panel(ctx, "logistica", "Logística"), Role.ADMIN);
   }
 
   private void loginPage(Context ctx) {

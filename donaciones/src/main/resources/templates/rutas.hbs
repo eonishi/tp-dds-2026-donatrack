@@ -1,0 +1,51 @@
+{{#partial "titulo"}}Rutas · DonaTrack{{/partial}}
+
+{{#partial "contenido"}}
+<section class="py-4">
+    <div class="encabezado text-start mx-0 mb-4">
+        <span class="chip mb-3">Administración · Logística</span>
+        <h1 class="fs-2 fw-semibold">Rutas</h1>
+        <p>Las rutas de entrega que planificó logística. Al iniciar una ruta, sus donaciones salen en traslado.</p>
+    </div>
+    {{#if error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/if}}
+
+    {{#if rutas}}
+    <div class="d-flex flex-column gap-3">
+        {{#each rutas}}
+        <div class="tarjeta p-3 px-4">
+            <div class="row g-2 align-items-center">
+                <div class="col-sm-3">
+                    <span class="small text-body-secondary d-block">Camión</span>
+                    <strong class="fs-5">{{patente}}</strong>
+                </div>
+                <div class="col-sm-5">
+                    <span class="small text-body-secondary d-block">Destinos · {{carga}}</span>
+                    <ol class="mb-0 ps-3 small">
+                        {{#each direcciones}}<li>{{this}}</li>{{/each}}
+                    </ol>
+                </div>
+                <div class="col-sm-2">
+                    <span class="badge rounded-pill {{#if enCurso}}text-bg-primary{{else}}text-bg-secondary{{/if}}">{{estado}}</span>
+                </div>
+                <div class="col-sm-2 d-flex justify-content-sm-end">
+                    {{#if enCurso}}
+                    <form method="post" action="/rutas/{{id}}/fin">
+                        <button class="btn btn-sm btn-outline-primary rounded-pill" type="submit">Finalizar</button>
+                    </form>
+                    {{else}}
+                    <form method="post" action="/rutas/{{id}}/inicio">
+                        <button class="btn btn-sm btn-primary rounded-pill" type="submit">Iniciar</button>
+                    </form>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+        {{/each}}
+    </div>
+    {{else}}
+    <div class="tarjeta p-4 text-center"><p class="mb-0">No hay rutas planificadas.</p></div>
+    {{/if}}
+</section>
+{{/partial}}
+
+{{> layout}}

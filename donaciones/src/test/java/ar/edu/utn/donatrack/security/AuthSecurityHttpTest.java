@@ -160,7 +160,7 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
   }
 
   @Test
-  void elPanelDeLogisticaEsSoloParaAdministradores() throws Exception {
+  void lasRutasSonSoloParaAdministradores() throws Exception {
     HttpResponse<String> loginResponse =
         post(
             "/login",
@@ -168,7 +168,7 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
             "application/x-www-form-urlencoded");
 
     String cookie = loginResponse.headers().firstValue("Set-Cookie").orElse("");
-    assertEquals(403, get("/logistica", cookie).statusCode());
+    assertEquals(403, get("/rutas", cookie).statusCode());
   }
 
   @Test
