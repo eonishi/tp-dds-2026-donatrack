@@ -1,0 +1,51 @@
+{{#partial "titulo"}}Catálogo · DonaTrack{{/partial}}
+
+{{#partial "contenido"}}
+<section class="py-4">
+    <div class="encabezado text-start mx-0 mb-4">
+        <span class="chip mb-3">Administración · Catálogo</span>
+        <h1 class="fs-2 fw-semibold">Catálogo</h1>
+        <p>Las subcategorías que se usan para describir donaciones y necesidades, agrupadas por categoría.</p>
+    </div>
+    {{#if error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/if}}
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <form method="post" action="/catalogo" class="tarjeta p-4">
+                <h2 class="h5 mb-3">Agregar subcategoría</h2>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="nombre">Nombre</label>
+                    <input class="form-control" id="nombre" name="nombre" maxlength="100" placeholder="Ej.: Lentejas" value="{{form.nombre}}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="categoria">Categoría</label>
+                    <select class="form-select" id="categoria" name="categoria" required>
+                        {{#each categorias}}
+                        <option value="{{valor}}"{{#if elegida}} selected{{/if}}>{{texto}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4" type="submit">Agregar</button>
+            </form>
+        </div>
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-3">
+                {{#each grupos}}
+                <div class="tarjeta p-3 px-4">
+                    <h2 class="h6 fw-semibold mb-2">{{categoria}}</h2>
+                    {{#if subcategorias}}
+                    <div class="d-flex flex-wrap gap-2">
+                        {{#each subcategorias}}<span class="chip">{{this}}</span>{{/each}}
+                    </div>
+                    {{else}}
+                    <p class="small text-body-secondary mb-0">Todavía no hay subcategorías en esta categoría.</p>
+                    {{/if}}
+                </div>
+                {{/each}}
+            </div>
+        </div>
+    </div>
+</section>
+{{/partial}}
+
+{{> layout}}

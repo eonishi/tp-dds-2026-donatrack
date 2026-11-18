@@ -18,6 +18,7 @@ public final class VistasPorRol {
   private final DonanteVistasController donante;
   private final EntidadVistasController entidad;
   private final AdminVistasController admin;
+  private final CatalogoVistasController catalogo;
 
   public VistasPorRol(
       DonacionesRepository donaciones,
@@ -36,6 +37,7 @@ public final class VistasPorRol {
         new CuentaVistasController(new Alcance.PorRol(donaciones, bandeja), bandeja, seguimiento);
     this.donante = new DonanteVistasController(donaciones, subcategorias);
     this.entidad = new EntidadVistasController(entidades, subcategorias);
+    this.catalogo = new CatalogoVistasController(subcategorias);
     this.admin =
         new AdminVistasController(
             donaciones,
@@ -53,5 +55,6 @@ public final class VistasPorRol {
     donante.routes();
     entidad.routes();
     admin.routes();
+    catalogo.routes();
   }
 }
