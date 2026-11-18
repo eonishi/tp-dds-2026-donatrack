@@ -1,0 +1,71 @@
+{{#partial "titulo"}}Donación · DonaTrack{{/partial}}
+{{#if posiciones}}
+{{#partial "head"}}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">{{/partial}}
+{{#partial "scripts"}}<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/mapas.js"></script>{{/partial}}
+{{/if}}
+
+{{#partial "contenido"}}
+<section class="py-4">
+    <p class="small mb-3"><a href="/donaciones">← {{#if (eq vista "admin")}}Todas las donaciones{{else if (eq vista "entidad")}}Historial de donaciones{{else}}Mis donaciones{{/if}}</a></p>
+    {{#with donacion}}
+    <div class="encabezado text-start mx-0 mb-4">
+        <span class="chip mb-3">{{#if (eq ../vista "admin")}}Administración{{else if (eq ../vista "entidad")}}Entidad beneficiaria{{else}}Persona donante{{/if}}</span>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <h1 class="fs-2 fw-semibold mb-0">Donación</h1>
+            <span class="badge rounded-pill {{claseEstado}}">{{estado}}</span>
+        </div>
+        {{#if actualizada}}<p class="text-body-secondary mt-2 mb-0">Último cambio: {{actualizada}}</p>{{/if}}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <article class="tarjeta p-4 h-100">
+                <h2 class="h5">Qué se donó</h2>
+                <ul class="mb-3 ps-3">{{#each bienes}}<li>{{this}}</li>{{/each}}</ul>
+                {{#if donante}}<p class="small mb-1">Donante: <strong>{{donante}}</strong></p>{{/if}}
+                <p class="small mb-1">Entidad: {{#if entidad}}<strong>{{entidad}}</strong>{{else}}<span class="text-body-secondary">todavía sin asignar</span>{{/if}}</p>
+                {{#if camion}}<p class="small mb-0">Camión: <strong>{{camion}}</strong></p>{{/if}}
+            </article>
+        </div>
+        <div class="col-lg-6">
+            <article class="tarjeta p-4 h-100">
+                <h2 class="h5">Historial de estados</h2>
+                {{#if ../historial}}
+                <ol class="list-unstyled mb-0">
+                    {{#each ../historial}}
+                    <li class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="small text-body-secondary">{{fecha}}</span>
+                        <span class="badge rounded-pill {{clase}}">{{estado}}</span>
+                        {{#if justificacion}}<span class="small">{{justificacion}}</span>{{/if}}
+                    </li>
+                    {{/each}}
+                </ol>
+                {{else}}
+                <p class="small text-body-secondary mb-0">Sin cambios de estado registrados.</p>
+                {{/if}}
+            </article>
+        </div>
+    </div>
+
+    {{#if fotos}}
+    <article class="tarjeta p-4 mt-4">
+        <h2 class="h5">Fotos</h2>
+        <div class="d-flex flex-wrap gap-2">
+            {{#each fotos}}<a href="{{this}}" target="_blank" rel="noopener"><img src="{{this}}" alt="Foto de la donación" class="rounded-3" width="120" height="120" style="object-fit: cover;" loading="lazy"></a>{{/each}}
+        </div>
+    </article>
+    {{/if}}
+    {{/with}}
+
+    {{#if posiciones}}
+    <article class="tarjeta p-4 mt-4">
+        <h2 class="h5">Seguimiento</h2>
+        <p class="small">La última ubicación del camión, actualizada cada 30 segundos. 🚚 es el camión y 🏠 el destino.</p>
+        <div class="mapa" data-mapa="seguimiento" data-fuente="{{posiciones}}" role="region" aria-label="Mapa del camión que lleva la donación"></div>
+        <p class="small text-body-secondary mt-2 mb-0" data-aviso-mapa aria-live="polite">Cargando ubicación…</p>
+    </article>
+    {{/if}}
+</section>
+{{/partial}}
+
+{{> layout}}

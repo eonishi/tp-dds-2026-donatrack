@@ -111,7 +111,7 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
   }
 
   @Test
-  void elPanelRenderizaLasCategoriasYUnidadesDelDominio() throws Exception {
+  void elListadoDeDonacionesFiltraPorLasCategoriasDelDominio() throws Exception {
     HttpResponse<String> loginAdmin =
         post(
             "/login",
@@ -119,14 +119,11 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
             "application/x-www-form-urlencoded");
     String cookieAdmin = loginAdmin.headers().firstValue("Set-Cookie").orElse("");
 
-    HttpResponse<String> panel = get("/donaciones", cookieAdmin);
-    assertEquals(200, panel.statusCode());
-    assertTrue(panel.body().contains("ALIMENTO"));
-    assertTrue(panel.body().contains("MOBILIARIO"));
-    assertTrue(panel.body().contains("VESTIMENTA"));
-    assertTrue(panel.body().contains("KILOGRAMOS"));
-    assertTrue(panel.body().contains("UNIDADES"));
-    assertTrue(panel.body().contains("LITROS"));
+    HttpResponse<String> listado = get("/donaciones", cookieAdmin);
+    assertEquals(200, listado.statusCode());
+    assertTrue(listado.body().contains("value=\"ALIMENTO\""));
+    assertTrue(listado.body().contains("value=\"MOBILIARIO\""));
+    assertTrue(listado.body().contains("value=\"VESTIMENTA\""));
   }
 
   @Test

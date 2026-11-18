@@ -76,7 +76,6 @@ class PanelPorRolHttpTest {
       assertFalse(html.contains("UUID"), seccion);
       assertFalse(html.contains("ID de"), seccion);
     }
-    assertTrue(escenario.get("/donaciones", admin).body().contains("id=\"select-donante\""));
     assertTrue(escenario.get("/asignaciones", admin).body().contains("id=\"select-donacion\""));
   }
 

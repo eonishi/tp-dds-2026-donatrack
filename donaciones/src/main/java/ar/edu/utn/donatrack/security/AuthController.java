@@ -30,7 +30,6 @@ public final class AuthController {
     post("/login", this::login);
     post("/logout", this::logout);
     get("/dashboard", this::dashboard, CON_SESION);
-    get("/donaciones", ctx -> panel(ctx, "donaciones", "Donaciones"), CON_SESION);
   }
 
   private void loginPage(Context ctx) {

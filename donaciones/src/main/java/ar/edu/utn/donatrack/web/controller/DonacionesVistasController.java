@@ -2,14 +2,14 @@ package ar.edu.utn.donatrack.web.controller;
 
 import static io.javalin.apibuilder.ApiBuilder.get;
 
+import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
 import ar.edu.utn.donatrack.bienes.Bien;
 import ar.edu.utn.donatrack.bienes.Categoria;
 import ar.edu.utn.donatrack.bienes.SubCategoria;
 import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
 import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
-import ar.edu.utn.donatrack.security.Role;
+import ar.edu.utn.donatrack.donaciones.HistorialEstado;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.Context;
 import java.time.LocalDateTime;
@@ -22,23 +22,35 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/** Vistas de la persona donante: sus donaciones. */
-public class DonanteVistasController {
-  private final DonacionesRepository donaciones;
+/**
+ * Las donaciones: listado ({@code /donaciones}) y detalle ({@code /donaciones/{id}}) con el mapa de
+ * seguimiento. Una sola ruta para todos los roles; {@link AlcanceDonaciones} decide cuáles ve cada
+ * persona. Por ahora todo es de lectura: las acciones de la administración llegan después.
+ */
+public class DonacionesVistasController {
+  private final AlcanceDonaciones.PorRol alcances;
   private final SubcategoriasRepository subcategorias;
+  private final Seguimiento seguimiento;
 
-  DonanteVistasController(DonacionesRepository donaciones, SubcategoriasRepository subcategorias) {
-    this.donaciones = donaciones;
+  DonacionesVistasController(
+      AlcanceDonaciones.PorRol alcances,
+      SubcategoriasRepository subcategorias,
+      Seguimiento seguimiento) {
+    this.alcances = alcances;
     this.subcategorias = subcategorias;
+    this.seguimiento = seguimiento;
   }
 
   public void routes() {
-    get("/donante/donaciones", this::misDonaciones, Role.DONANTE);
+    get("/donaciones", this::listado, AlcanceDonaciones.ROLES);
+    get("/donaciones/{id}", this::detalle, AlcanceDonaciones.ROLES);
+    get("/donaciones/{id}/posiciones", this::posiciones, AlcanceDonaciones.ROLES);
   }
 
-  /** Mis donaciones, filtradas por estado y por categoría o subcategorías de lo que se donó. */
-  private void misDonaciones(Context ctx) {
+  /** Las donaciones del alcance, filtradas por estado y por categoría o subcategorías. */
+  private void listado(Context ctx) {
     Usuario usuario = Vistas.usuario(ctx);
+    AlcanceDonaciones alcance = alcances.de(usuario);
     Optional<EstadoDonacion> estado = enumerado(EstadoDonacion.class, ctx.queryParam("estado"));
     Optional<Categoria> categoria = enumerado(Categoria.class, ctx.queryParam("categoria"));
     Set<String> elegidas =
@@ -46,7 +58,7 @@ public class DonanteVistasController {
             .filter(s -> !s.isBlank())
             .collect(Collectors.toSet());
 
-    List<Donacion> todas = propias(usuario);
+    List<Donacion> todas = alcance.donaciones();
     List<DonacionVista> filtradas =
         todas.stream()
             .filter(d -> estado.map(e -> d.getEstado() == e).orElse(true))
@@ -56,10 +68,11 @@ public class DonanteVistasController {
                     elegidas.isEmpty()
                         || tieneBien(d, b -> elegidas.contains(b.getSubcategoria().getNombre())))
             .sorted(Comparator.comparing(Vistas::ultimoCambio).reversed())
-            .map(DonacionVista::new)
+            .map(d -> new DonacionVista(d, alcance.muestraDonante()))
             .toList();
 
     Map<String, Object> modelo = Vistas.modelo(usuario);
+    modelo.put("vista", alcance.vista());
     modelo.put("donaciones", filtradas);
     modelo.put("total", todas.size());
     modelo.put("cantidad", filtradas.size());
@@ -85,11 +98,44 @@ public class DonanteVistasController {
             .sorted()
             .map(n -> Vistas.opcion(n, n, elegidas.contains(n)))
             .toList());
-    ctx.render("donante-donaciones", modelo);
+    ctx.render("donaciones", modelo);
   }
 
-  private List<Donacion> propias(Usuario usuario) {
-    return usuario.getDonanteId().map(donaciones::getDonacionesDeDonante).orElse(List.of());
+  /** Detalle con bienes, historial de estados, fotos y, si va en camión, el mapa. */
+  private void detalle(Context ctx) {
+    Usuario usuario = Vistas.usuario(ctx);
+    AlcanceDonaciones alcance = alcances.de(usuario);
+    Donacion donacion = alcances.visible(alcance, ctx.pathParam("id"));
+
+    Map<String, Object> modelo = Vistas.modelo(usuario);
+    modelo.put("vista", alcance.vista());
+    modelo.put("donacion", new DonacionVista(donacion, alcance.muestraDonante()));
+    modelo.put("historial", historial(donacion));
+    if (donacion.estaEnTraslado()) {
+      modelo.put("posiciones", "/donaciones/" + donacion.getId() + "/posiciones");
+    }
+    ctx.render("donacion", modelo);
+  }
+
+  /** Lo que consulta el mapa del detalle: los mismos puntos que {@code /seguimiento}. */
+  private void posiciones(Context ctx) {
+    AlcanceDonaciones alcance = alcances.de(Vistas.usuario(ctx));
+    Donacion donacion = alcances.visible(alcance, ctx.pathParam("id"));
+    ctx.json(seguimiento.entregas(List.of(donacion)));
+  }
+
+  /** Los cambios de estado, en el orden en que pasaron. */
+  private static List<Paso> historial(Donacion donacion) {
+    List<HistorialEstado> pasos = donacion.getHistorialEstado();
+    return pasos.stream()
+        .map(
+            h ->
+                new Paso(
+                    h.getFecha() == null ? "" : Vistas.FECHA_HORA.format(h.getFecha()),
+                    Vistas.nombre(h.getEstadoAlcanzado()),
+                    Vistas.clase(h.getEstadoAlcanzado()),
+                    h.getJustificacion() == null ? "" : h.getJustificacion()))
+        .toList();
   }
 
   private static boolean tieneBien(Donacion donacion, Predicate<Bien> filtro) {
@@ -111,12 +157,25 @@ public class DonanteVistasController {
     }
   }
 
-  /** Una donación en la lista de la persona donante (getters para Handlebars). */
+  /** Un cambio de estado del historial, ya formateado. */
+  public record Paso(String fecha, String estado, String clase, String justificacion) {}
+
+  /** Una donación en el listado o el detalle (getters para Handlebars). */
   public static final class DonacionVista {
     private final Donacion donacion;
+    private final boolean muestraDonante;
 
-    DonacionVista(Donacion donacion) {
+    DonacionVista(Donacion donacion, boolean muestraDonante) {
       this.donacion = donacion;
+      this.muestraDonante = muestraDonante;
+    }
+
+    public String getId() {
+      return donacion.getId().toString();
+    }
+
+    public String getEnlace() {
+      return "/donaciones/" + donacion.getId();
     }
 
     public String getEstado() {
@@ -132,9 +191,15 @@ public class DonanteVistasController {
     }
 
     public String getEntidad() {
-      return donacion.getEntidadBeneficiaria() == null
-          ? ""
-          : donacion.getEntidadBeneficiaria().getRazonSocial();
+      EntidadBeneficiaria entidad = donacion.getEntidadBeneficiaria();
+      return entidad == null ? "" : entidad.getRazonSocial();
+    }
+
+    /** Quién donó: vacío salvo para la administración. */
+    public String getDonante() {
+      return muestraDonante && donacion.getDonante() != null
+          ? Vistas.nombreDonante(donacion.getDonante())
+          : "";
     }
 
     public String getActualizada() {
@@ -147,12 +212,12 @@ public class DonanteVistasController {
       return donacion.estaEnTraslado();
     }
 
-    public List<String> getFotos() {
-      return donacion.getFotos().stream().filter(Vistas::esFotoMostrable).toList();
+    public String getCamion() {
+      return donacion.getIdCamion().orElse("");
     }
 
-    public String getId() {
-      return donacion.getId().toString();
+    public List<String> getFotos() {
+      return donacion.getFotos().stream().filter(Vistas::esFotoMostrable).toList();
     }
   }
 }

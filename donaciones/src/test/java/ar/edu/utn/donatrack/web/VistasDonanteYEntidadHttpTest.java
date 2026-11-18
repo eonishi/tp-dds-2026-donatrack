@@ -66,21 +66,20 @@ class VistasDonanteYEntidadHttpTest {
     escenario.crearDonacion(sofia, "Fideos");
     escenario.llevarATraslado(arroz, comedor);
 
-    String todas = escenario.get("/donante/donaciones", cookieSofia).body();
+    String todas = escenario.get("/donaciones", cookieSofia).body();
     assertTrue(
         todas.contains("10 kilogramos de Arroz") && todas.contains("10 kilogramos de Fideos"));
 
-    String enCamino = escenario.get("/donante/donaciones?estado=EN_TRASLADO", cookieSofia).body();
+    String enCamino = escenario.get("/donaciones?estado=EN_TRASLADO", cookieSofia).body();
     assertTrue(enCamino.contains("Arroz"));
     assertFalse(enCamino.contains("10 kilogramos de Fideos"));
-    assertTrue(enCamino.contains("Ver el camión en el mapa"));
+    assertTrue(enCamino.contains("Ver el detalle y el camión en el mapa"));
 
-    String fideos = escenario.get("/donante/donaciones?subcategoria=Fideos", cookieSofia).body();
+    String fideos = escenario.get("/donaciones?subcategoria=Fideos", cookieSofia).body();
     assertTrue(fideos.contains("10 kilogramos de Fideos"));
     assertFalse(fideos.contains("10 kilogramos de Arroz"));
 
-    String vestimenta =
-        escenario.get("/donante/donaciones?categoria=VESTIMENTA", cookieSofia).body();
+    String vestimenta = escenario.get("/donaciones?categoria=VESTIMENTA", cookieSofia).body();
     assertTrue(vestimenta.contains("Ninguna donación coincide"));
   }
 
@@ -89,7 +88,7 @@ class VistasDonanteYEntidadHttpTest {
     UUID otra = escenario.crearDonante("Lucía", "30999888", "lucia@example.org");
     escenario.crearDonacion(otra, "Fideos");
 
-    String html = escenario.get("/donante/donaciones", cookieSofia).body();
+    String html = escenario.get("/donaciones", cookieSofia).body();
 
     assertFalse(html.contains("Fideos</li>"));
     assertTrue(html.contains("Todavía no registramos donaciones tuyas"));
@@ -150,7 +149,6 @@ class VistasDonanteYEntidadHttpTest {
   @Test
   void cadaRolSoloEntraASusVistas() throws Exception {
     assertEquals(403, escenario.get("/necesidades", cookieSofia).statusCode());
-    assertEquals(403, escenario.get("/donante/donaciones", cookieComedor).statusCode());
     assertEquals(403, escenario.get("/vencidas", cookieSofia).statusCode());
     assertEquals(302, escenario.get("/seguimiento", "").statusCode());
   }

@@ -206,7 +206,7 @@ class AdminDonantesHttpTest implements WithSimplePersistenceUnit {
     assertEquals("sofia.nueva@example.org", donante(sofia).extraerEmail().orElseThrow());
     assertEquals(sofia, usuario("sofia.nueva@example.org").getDonanteId().orElseThrow());
     String sesion = escenario.login("sofia.nueva@example.org", "clave1234");
-    assertEquals(200, escenario.get("/donante/donaciones", sesion).statusCode());
+    assertEquals(200, escenario.get("/donaciones", sesion).statusCode());
   }
 
   @Test

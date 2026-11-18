@@ -5,6 +5,9 @@ import ar.edu.utn.donatrack.bienes.Categoria;
 import ar.edu.utn.donatrack.donaciones.Donacion;
 import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
 import ar.edu.utn.donatrack.donaciones.HistorialEstado;
+import ar.edu.utn.donatrack.donantes.Donante;
+import ar.edu.utn.donatrack.donantes.PersonaHumana;
+import ar.edu.utn.donatrack.donantes.PersonajeJuridica;
 import ar.edu.utn.donatrack.notificaciones.AvisoBandeja;
 import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
@@ -18,6 +21,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Ayudas comunes de los controllers de vistas: sesión, modelo base y formatos para mostrar. */
 final class Vistas {
@@ -98,6 +102,18 @@ final class Vistas {
         + bien.getUnidad().name().toLowerCase().replace('_', ' ')
         + " de "
         + bien.getSubcategoria().getNombre();
+  }
+
+  /** Nombre y apellido de la persona humana, o razón social de la jurídica. */
+  static String nombreDonante(Donante donante) {
+    if (donante instanceof PersonajeJuridica juridica) {
+      return juridica.getRazonSocial();
+    }
+    if (donante instanceof PersonaHumana humana) {
+      return (humana.getNombre() + " " + Optional.ofNullable(humana.getApellido()).orElse(""))
+          .trim();
+    }
+    return "";
   }
 
   static List<String> bienes(Donacion donacion) {

@@ -35,14 +35,15 @@ class ControlDeAccesoHttpTest implements WithSimplePersistenceUnit {
   @Test
   void laAdministracionNoEntraALasPantallasDeDonanteNiDeEntidad() throws Exception {
     String admin = escenario.admin();
-    for (String ruta :
-        new String[] {"/donante/donaciones", "/seguimiento", "/notificaciones", "/recepciones"}) {
+    for (String ruta : new String[] {"/seguimiento", "/notificaciones", "/recepciones"}) {
       assertEquals(403, escenario.get(ruta, admin).statusCode(), ruta);
     }
     // Sus propias pantallas, incluidos los listados de donantes y entidades, sí.
     assertEquals(200, escenario.get("/admin/donantes", admin).statusCode());
     assertEquals(200, escenario.get("/admin/entidades", admin).statusCode());
     assertEquals(200, escenario.get("/dashboard", admin).statusCode());
+    // Las donaciones también: la administración las ve todas.
+    assertEquals(200, escenario.get("/donaciones", admin).statusCode());
     // Las necesidades son un recurso compartido: la administración elige la entidad.
     assertEquals(200, escenario.get("/necesidades", admin).statusCode());
   }
@@ -63,12 +64,12 @@ class ControlDeAccesoHttpTest implements WithSimplePersistenceUnit {
     long comedor = escenario.crearEntidad("Comedor Norte");
     String entidad = escenario.sesionDeEntidad(comedor, "comedor@example.org");
 
-    assertEquals(200, escenario.get("/donante/donaciones", donante).statusCode());
+    assertEquals(200, escenario.get("/donaciones", donante).statusCode());
     assertEquals(403, escenario.get("/necesidades", donante).statusCode());
     assertEquals(403, escenario.get("/admin/entidades", donante).statusCode());
 
     assertEquals(200, escenario.get("/necesidades", entidad).statusCode());
-    assertEquals(403, escenario.get("/donante/donaciones", entidad).statusCode());
+    assertEquals(200, escenario.get("/donaciones", entidad).statusCode());
     assertEquals(403, escenario.get("/admin/donantes", entidad).statusCode());
   }
 
@@ -103,6 +104,8 @@ class ControlDeAccesoHttpTest implements WithSimplePersistenceUnit {
   void cerrarSesionInvalidaElTokenEnElMomento() throws Exception {
     String admin = escenario.admin();
     assertEquals(200, escenario.get("/dashboard", admin).statusCode());
+    // Las donaciones también: la administración las ve todas.
+    assertEquals(200, escenario.get("/donaciones", admin).statusCode());
 
     escenario.formulario("/logout", Map.of(), admin);
 

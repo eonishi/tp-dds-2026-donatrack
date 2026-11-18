@@ -197,7 +197,7 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
             new java.util.ArrayList<>(
                 List.of(
                     "/dashboard", "/seguimiento", "/notificaciones", "/seguimiento/posiciones"));
-        paths.add(account == 3 ? "/necesidades" : "/donante/donaciones");
+        paths.add(account == 3 ? "/necesidades" : "/donaciones");
         if (account == 3) paths.add("/recepciones");
         for (String path : paths) {
           var response =

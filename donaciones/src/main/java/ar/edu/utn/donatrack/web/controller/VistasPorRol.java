@@ -15,7 +15,7 @@ import java.time.Clock;
 /** Arma los controllers de las vistas de cada rol (donante, entidad y administración). */
 public final class VistasPorRol {
   private final CuentaVistasController cuenta;
-  private final DonanteVistasController donante;
+  private final DonacionesVistasController donacionesVistas;
   private final NecesidadesVistasController necesidades;
   private final AdminVistasController admin;
   private final CatalogoVistasController catalogo;
@@ -36,7 +36,9 @@ public final class VistasPorRol {
     Seguimiento seguimiento = new Seguimiento(posiciones);
     this.cuenta =
         new CuentaVistasController(new Alcance.PorRol(donaciones, bandeja), bandeja, seguimiento);
-    this.donante = new DonanteVistasController(donaciones, subcategorias);
+    this.donacionesVistas =
+        new DonacionesVistasController(
+            new AlcanceDonaciones.PorRol(donaciones), subcategorias, seguimiento);
     this.necesidades = new NecesidadesVistasController(entidades, subcategorias);
     this.catalogo = new CatalogoVistasController(subcategorias);
     this.logistica = new LogisticaVistasController(flota);
@@ -54,7 +56,7 @@ public final class VistasPorRol {
 
   public void routes() {
     cuenta.routes();
-    donante.routes();
+    donacionesVistas.routes();
     necesidades.routes();
     admin.routes();
     catalogo.routes();

@@ -1,14 +1,22 @@
-{{#partial "titulo"}}Mis donaciones · DonaTrack{{/partial}}
+{{#partial "titulo"}}{{#if (eq vista "admin")}}Donaciones{{else if (eq vista "entidad")}}Historial de donaciones{{else}}Mis donaciones{{/if}} · DonaTrack{{/partial}}
 
 {{#partial "contenido"}}
 <section class="py-4">
     <div class="encabezado text-start mx-0 mb-4">
-        <span class="chip mb-3">Persona donante</span>
+        <span class="chip mb-3">{{#if (eq vista "admin")}}Administración{{else if (eq vista "entidad")}}Entidad beneficiaria{{else}}Persona donante{{/if}}</span>
+        {{#if (eq vista "admin")}}
+        <h1 class="fs-2 fw-semibold">Donaciones</h1>
+        <p>Todas las donaciones registradas y en qué estado están. Entrá a cada una para ver su historial.</p>
+        {{else if (eq vista "entidad")}}
+        <h1 class="fs-2 fw-semibold">Historial de donaciones</h1>
+        <p>Las donaciones que le asignaron a tu entidad o que ya recibió.</p>
+        {{else}}
         <h1 class="fs-2 fw-semibold">Mis donaciones</h1>
         <p>Todo lo que donaste y en qué estado está. Filtrá por estado o por lo que entregaste.</p>
+        {{/if}}
     </div>
 
-    <form method="get" action="/donante/donaciones" class="tarjeta p-4 mb-4 filtros" aria-label="Filtros">
+    <form method="get" action="/donaciones" class="tarjeta p-4 mb-4 filtros" aria-label="Filtros">
         <div class="row g-3 align-items-start">
             <div class="col-md-3">
                 <label class="form-label small fw-semibold" for="filtro-estado">Estado</label>
@@ -34,7 +42,7 @@
             <div class="col-md-2 d-grid gap-2">
                 <span class="form-label small d-none d-md-block" aria-hidden="true">&nbsp;</span>
                 <button class="btn btn-primary rounded-pill" type="submit">Filtrar</button>
-                {{#if hayFiltros}}<a class="btn btn-link btn-sm" href="/donante/donaciones">Limpiar</a>{{/if}}
+                {{#if hayFiltros}}<a class="btn btn-link btn-sm" href="/donaciones">Limpiar</a>{{/if}}
             </div>
         </div>
     </form>
@@ -53,13 +61,14 @@
                 <ul class="small mb-2 ps-3">
                     {{#each bienes}}<li>{{this}}</li>{{/each}}
                 </ul>
+                {{#if donante}}<p class="small mb-2">De <strong>{{donante}}</strong></p>{{/if}}
                 {{#if entidad}}<p class="small mb-2">Para <strong>{{entidad}}</strong></p>{{/if}}
                 {{#if fotos}}
                 <div class="d-flex flex-wrap gap-2 mb-2">
                     {{#each fotos}}<a href="{{this}}" target="_blank" rel="noopener"><img src="{{this}}" alt="Foto de la entrega" class="rounded-3" width="64" height="64" style="object-fit: cover;" loading="lazy"></a>{{/each}}
                 </div>
                 {{/if}}
-                {{#if enCamino}}<a class="btn btn-sm btn-outline-primary rounded-pill mt-auto align-self-start" href="/seguimiento">Ver el camión en el mapa</a>{{/if}}
+                <a class="btn btn-sm btn-outline-primary rounded-pill mt-auto align-self-start" href="{{enlace}}">{{#if enCamino}}Ver el detalle y el camión en el mapa{{else}}Ver el detalle{{/if}}</a>
             </article>
         </div>
         {{/each}}
@@ -67,6 +76,8 @@
     {{else}}
     <div class="tarjeta p-4 text-center">
         {{#if hayFiltros}}<p class="mb-0">Ninguna donación coincide con esos filtros.</p>
+        {{else if (eq vista "admin")}}<p class="mb-0">Todavía no hay donaciones registradas.</p>
+        {{else if (eq vista "entidad")}}<p class="mb-0">Todavía no le asignaron donaciones a tu entidad.</p>
         {{else}}<p class="mb-0">Todavía no registramos donaciones tuyas. Cuando lleves una al depósito, aparece acá.</p>{{/if}}
     </div>
     {{/if}}

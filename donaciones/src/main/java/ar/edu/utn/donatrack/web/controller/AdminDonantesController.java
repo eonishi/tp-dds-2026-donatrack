@@ -235,17 +235,13 @@ public final class AdminDonantesController implements WithSimplePersistenceUnit 
 
   private static Fila fila(Donante donante, Usuario cuenta) {
     String tipo;
-    String nombre;
-    if (donante instanceof PersonajeJuridica juridica) {
+    String nombre = Vistas.nombreDonante(donante);
+    if (donante instanceof PersonajeJuridica) {
       tipo = "Jurídica";
-      nombre = juridica.getRazonSocial();
-    } else if (donante instanceof PersonaHumana humana) {
+    } else if (donante instanceof PersonaHumana) {
       tipo = "Humana";
-      nombre =
-          (humana.getNombre() + " " + Optional.ofNullable(humana.getApellido()).orElse("")).trim();
     } else {
       tipo = "";
-      nombre = "";
     }
     String telefono =
         donante.getMediosDeContacto().stream()

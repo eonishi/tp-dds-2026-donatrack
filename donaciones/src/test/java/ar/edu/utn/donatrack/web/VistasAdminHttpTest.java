@@ -178,7 +178,7 @@ class VistasAdminHttpTest {
             "");
     assertEquals(302, activacion.statusCode());
     String cookie = escenario.login("ana@example.org", "nueva-clave");
-    assertTrue(escenario.get("/donante/donaciones", cookie).body().contains("Mis donaciones"));
+    assertTrue(escenario.get("/donaciones", cookie).body().contains("Mis donaciones"));
 
     HttpResponse<String> deNuevo =
         escenario.formulario(
