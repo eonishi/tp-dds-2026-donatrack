@@ -80,7 +80,8 @@ class PaginasDeErrorHttpTest {
 
     assertEquals(403, response.statusCode());
     assertTrue(response.body().contains("No tenés acceso a esta sección"));
-    assertTrue(response.body().contains("href=\"/dashboard\""), "debería ofrecer volver al panel");
+    assertTrue(
+        response.body().contains("href=\"/dashboard\""), "debería ofrecer volver al dashboard");
   }
 
   @Test
@@ -145,6 +146,7 @@ class PaginasDeErrorHttpTest {
       "/registro",
       "/dashboard",
       "/donaciones",
+      "/donaciones/nueva",
       "/necesidades",
       "/rutas",
       "/catalogo",
@@ -152,6 +154,8 @@ class PaginasDeErrorHttpTest {
       "/asignaciones",
       "/camiones",
       "/importaciones",
+      "/admin/donantes",
+      "/admin/entidades",
       "/activar"
     };
 

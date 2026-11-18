@@ -189,9 +189,10 @@ flowchart LR
     DOM -- "avisos" --> MSG
 ```
 
-* **Cliente liviano:** todas las vistas se renderizan en donaciones (MVC con Handlebars). El
-  navegador solo ejecuta JavaScript para los mapas (`mapas.js`, con Leaflet) y para tres secciones
-  de administración heredadas (`panel.js`).
+* **Cliente liviano:** todas las vistas se renderizan en donaciones (MVC con Handlebars y
+  Post/Redirect/Get), con rutas por recurso y alcance por sesión. El navegador solo ejecuta
+  JavaScript para los mapas (`mapas.js`, con Leaflet) y para el formulario de registro
+  (`registro.js`, pendiente de revisión); las vistas no llaman a `/api/v1` ni a logística.
 * **Logística por GraphQL:** donaciones la consulta para las posiciones de los camiones, con la
   clave interna, y para administrar la flota, con la sesión de la persona administradora (ver
   [Justificaciones 1.3 y 4.6](Justificaciones.md)).

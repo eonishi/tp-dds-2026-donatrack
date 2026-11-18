@@ -5,7 +5,6 @@ import static io.javalin.apibuilder.ApiBuilder.post;
 
 import io.javalin.http.Context;
 import io.javalin.security.RouteRole;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -67,18 +66,5 @@ public final class AuthController {
 
   private void dashboard(Context ctx) {
     ctx.render("dashboard", Map.of("usuario", ControlDeAcceso.usuarioObligatorio(ctx)));
-  }
-
-  private void panel(Context ctx, String seccion, String titulo) {
-    Usuario usuario = ControlDeAcceso.usuarioObligatorio(ctx);
-    Map<String, Object> modelo = new HashMap<>();
-    modelo.put("usuario", usuario);
-    modelo.put("seccion", seccion);
-    modelo.put("titulo", titulo);
-    // Una entidad opera sobre sus propias necesidades: el formulario no le pide elegir entidad.
-    if (!usuario.hasRole(Role.ADMIN)) {
-      usuario.getEntidadId().ifPresent(id -> modelo.put("entidadId", id));
-    }
-    ctx.render("panel", modelo);
   }
 }

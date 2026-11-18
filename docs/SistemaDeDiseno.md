@@ -12,10 +12,11 @@ con capturas reales. Las capturas se sacaron con datos de ejemplo, en escritorio
    Vencida, Nuevo) cuentan qué pasa antes que el texto.
 3. **Nunca un callejón sin salida.** Las listas vacías explican qué falta y cómo seguir. Los errores
    aparecen en la misma vista, junto al dato que los causó, sin perder lo que se había cargado. Las
-   páginas de error tienen una salida al inicio o al panel.
+   páginas de error tienen una salida al inicio o al dashboard.
 4. **Privacidad por defecto.** Lo público (entregas y mapa) nunca muestra datos de las personas
    donantes.
-5. **Cliente liviano.** HTML del servidor y formularios. JavaScript solo para los mapas.
+5. **Cliente liviano.** HTML del servidor y formularios. JavaScript solo para los mapas (y, por
+   ahora, para mostrar los campos del rol en el registro).
 
 ## 2. Fundamentos
 
@@ -87,21 +88,21 @@ Los colores de estado usan los de Bootstrap, para que el significado sea el habi
 | 4 | Login | `/login` | Público | `login.hbs` | #44 |
 | 5 | Activar cuenta importada | `/activar` | Público | `activar.hbs` | #60 |
 | 6 | Legal y privacidad | `/legal` | Público | `legal.hbs` | Enunciado 4.1 |
-| 7 | Panel | `/dashboard` | Todos | `dashboard.hbs` | #44 |
-| 8 | Mis donaciones con filtros | `/donante/donaciones` | Donante | `donante-donaciones.hbs` | #46 |
-| 9 | Seguimiento de mis donaciones | `/donante/seguimiento` | Donante | `seguimiento.hbs` | #50 |
-| 10 | Avisos | `/donante/notificaciones` | Donante | `notificaciones.hbs` | #49 |
-| 11 | Necesidades | `/entidad/necesidades` | Entidad | `entidad-necesidades.hbs` | #51 |
-| 12 | Recibir donaciones con fotos | `/entidad/recepciones` | Entidad | `entidad-recepciones.hbs` | #52, #53 |
-| 13 | Entregas que voy a recibir | `/entidad/seguimiento` | Entidad | `seguimiento.hbs` | #55 |
-| 14 | Avisos | `/entidad/notificaciones` | Entidad | `notificaciones.hbs` | #54 |
-| 15 | Registrar donaciones | `/donaciones` | Admin | `panel.hbs` | #56 |
-| 16 | Vencidas en depósito | `/admin/vencidas` | Admin | `admin-vencidas.hbs` | #57 |
-| 17 | Asignar entidad final | `/admin/asignaciones` | Admin | `admin-asignaciones.hbs` | #58 |
-| 18 | Camiones | `/admin/camiones` | Admin | `admin-camiones.hbs` | #59 |
-| 19 | Rutas | `/logistica` | Admin | `panel.hbs` | — |
-| 20 | Importar donantes | `/admin/importar` | Admin | `admin-importar.hbs` | #60 |
-| 21 | Catálogo | `/catalogo` | Admin | `panel.hbs` | — |
+| 7 | Dashboard | `/dashboard` | Todos | `dashboard.hbs` | #44 |
+| 8 | Donaciones con filtros: las mías, el historial de la entidad o todas | `/donaciones` | Donante, Entidad, Admin | `donaciones.hbs` | #46 |
+| 9 | Detalle de una donación, con historial, fotos y mapa | `/donaciones/{id}` | Donante, Entidad, Admin | `donacion.hbs` | #46, #56 |
+| 10 | Seguimiento de las entregas en curso | `/seguimiento` | Donante, Entidad | `seguimiento.hbs` | #50, #55 |
+| 11 | Avisos | `/notificaciones` | Donante, Entidad | `notificaciones.hbs` | #49, #54 |
+| 12 | Necesidades | `/necesidades` | Entidad, Admin | `necesidades.hbs` | #51 |
+| 13 | Recibir donaciones con fotos | `/recepciones` | Entidad | `entidad-recepciones.hbs` | #52, #53 |
+| 14 | Registrar donaciones | `/donaciones/nueva` | Admin | `donacion-nueva.hbs` | #56 |
+| 15 | Vencidas en depósito | `/vencidas` | Admin | `admin-vencidas.hbs` | #57 |
+| 16 | Asignar entidad final | `/asignaciones` | Admin | `admin-asignaciones.hbs` | #58 |
+| 17 | Camiones | `/camiones` | Admin | `admin-camiones.hbs` | #59 |
+| 18 | Rutas | `/rutas` | Admin | `rutas.hbs` | — |
+| 19 | Importar donantes | `/importaciones` | Admin | `admin-importar.hbs` | #60 |
+| 20 | Catálogo | `/catalogo` | Admin | `catalogo.hbs` | — |
+| 21 | Personas donantes y entidades | `/admin/donantes`, `/admin/entidades` | Admin | `admin-donantes.hbs`, `admin-donante.hbs`, `admin-entidades.hbs` | — |
 | 22 | Páginas de error | cualquiera | Todos | `error.hbs` | MVC |
 
 ### Público

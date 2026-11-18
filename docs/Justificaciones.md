@@ -22,21 +22,23 @@ Esta separación maximiza la **cohesión interna** y minimiza el **acoplamiento*
 | --- | --- |
 | Model | El dominio y los repositorios de `donaciones`. |
 | View | Plantillas en `donaciones/src/main/resources/templates/`: `layout.hbs` con la navegación común y una plantilla por pantalla, incluida `error.hbs`. |
-| Controller | `donaciones/src/main/java/ar/edu/utn/donatrack/web/controller/`: un controller por grupo de pantallas (`PaginasPublicasController`, `RegistroController`, `ActivacionController`, `RecepcionesController`, `DonanteVistasController`, `EntidadVistasController`, `AdminVistasController`, `PaginasDeError`) y `security/AuthController` (login y paneles). Están separados de los controladores de la API (`api/controller`), aunque compartan la misma aplicación Javalin. |
+| Controller | `donaciones/src/main/java/ar/edu/utn/donatrack/web/controller/`: un controller por recurso o grupo de pantallas (`PaginasPublicasController`, `RegistroController`, `ActivacionController`, `CuentaVistasController`, `DonacionesVistasController`, `CargaDonacionesVistasController`, `NecesidadesVistasController`, `RecepcionesController`, `CatalogoVistasController`, `LogisticaVistasController`, `AdminVistasController`, `AdminDonantesController`, `AdminEntidadesController`, `PaginasDeError`) y `security/AuthController` (login, logout y `/dashboard`). Están separados de los controladores de la API (`api/controller`), aunque compartan la misma aplicación Javalin. |
 
-**Por qué el cliente es liviano:** el navegador recibe HTML ya armado y estilos estáticos; no hay una aplicación de una sola página ni un paso de compilación del frontend. Los formularios hacen `POST` al servidor, que valida, aplica el caso de uso y redirige (patrón *Post/Redirect/Get*); si hay un error, vuelve a renderizar la misma vista con el mensaje y lo que la persona había cargado. El JavaScript queda acotado a lo que no se puede hacer sin él:
-* `mapas.js`: los mapas con Leaflet. Pide los puntos por JSON a la misma aplicación y, en el seguimiento, los vuelve a pedir cada 30 segundos.
-* `panel.js`: las tres secciones de administración heredadas de la entrega 3 (registro de donaciones, rutas y catálogo), que llaman a `/api/v1` y al GraphQL de logística.
+**Por qué el cliente es liviano:** todas las pantallas se renderizan en el servidor (MVC + *Post/Redirect/Get*). El navegador recibe HTML ya armado y estilos estáticos; no hay una aplicación de una sola página ni un paso de compilación del frontend, y las vistas no llaman a `/api/v1` ni al GraphQL de logística. Los formularios hacen `POST` al servidor, que valida, aplica el caso de uso y redirige con un aviso (flash); si hay un error, vuelve a renderizar la misma vista con el mensaje y lo que la persona había cargado. Las únicas excepciones de JavaScript son:
+* `mapas.js`: los mapas con Leaflet. Pide los puntos por JSON a la misma aplicación y, en el seguimiento, los vuelve a pedir cada 30 segundos (polling).
+* `registro.js`: muestra los campos del rol elegido en el formulario de registro. Se mantiene por ahora y queda pendiente revisarlo.
+
+**Rutas por recurso, alcance por sesión:** la URL nombra el recurso (`/donaciones`, `/necesidades`, `/seguimiento`, `/notificaciones`, `/camiones`, `/rutas`...), nunca el rol. El rol y el `userId` salen de la sesión y deciden tres cosas: si se puede entrar (si el rol no tiene acceso, 403), qué recurso puntual se puede ver (uno ajeno, como la donación de otra persona, responde 404 para no revelar que existe) y qué datos y acciones se muestran (por ejemplo, en `/donaciones` la donante ve las suyas, la entidad su historial y la administración todas). Cada acción (`POST` a un subrecurso, como `POST /donaciones/{id}/estado`) vuelve a validar rol y pertenencia en el servidor: ocultar un botón no es un control de acceso.
 
 Así la interfaz usa el mismo dominio que la API, sin duplicar reglas, y la sesión es la cookie HTTP que pide el enunciado.
 
-**Errores:** las pantallas web muestran páginas propias dentro del layout (400, 401, 403, 404, 405, 409 y 500, en `PaginasDeError`), con un enlace para volver al inicio o al panel y sin exponer el detalle técnico. La API sigue respondiendo sus errores en JSON.
+**Errores:** las pantallas web muestran páginas propias dentro del layout (400, 401, 403, 404, 405, 409 y 500, en `PaginasDeError`), con un enlace para volver al inicio o al dashboard y sin exponer el detalle técnico. La API sigue respondiendo sus errores en JSON.
 
 ### 1.3 Protocolo del servicio de logística: GraphQL en lugar de HTTP/REST (entrega 4)
 **Requerimiento:** la entrega 4 pide reemplazar HTTP por gRPC (opción 1) **o** por GraphQL (opción 2) en las comunicaciones con el servicio extraído en la entrega 2, que es logística. Se elige una sola opción.
 
 **Quién consume a logística:**
-1. El panel web de la administración (navegador), para la flota y las rutas.
+1. Las pantallas de la administración en donaciones (`/camiones` y `/rutas`), para la flota y las rutas: el servidor de donaciones llama a logística (servicio a servicio) con la sesión de la persona administradora; el navegador no la llama.
 2. La aplicación del repartidor, para sus rutas y para reportar la posición del camión.
 3. Donaciones (servicio a servicio), para mostrarle a la donante y a la entidad dónde está el camión.
 
@@ -51,7 +53,7 @@ Así la interfaz usa el mismo dominio que la API, sin duplicar reglas, y la sesi
 | Seguridad | Hay que rehacer la autenticación con interceptores de gRPC. | El filtro existente (`LogisticaSecurity`) sigue validando las credenciales; los permisos por operación pasan a los resolvers. |
 | Rendimiento entre servicios | Mejor (binario y tipado). | JSON, igual que antes. |
 
-**Decisión:** GraphQL. Logística tiene clientes en el navegador y en una aplicación, y con gRPC todos necesitarían un proxy extra, que complica el despliegue en una instancia que ya está justa de memoria. La ventaja de rendimiento de gRPC solo pesa en la llamada entre servicios, que es una consulta puntual (la posición del camión).
+**Decisión:** GraphQL. Logística tiene clientes en el navegador y en una aplicación (cuando se decidió, el panel de administración la llamaba desde el navegador; hoy esas pantallas la llaman desde el servidor de donaciones), y con gRPC todos necesitarían un proxy extra, que complica el despliegue en una instancia que ya está justa de memoria. La ventaja de rendimiento de gRPC solo pesa en la llamada entre servicios, que es una consulta puntual (la posición del camión).
 
 **Alcance:**
 * El esquema `logistica/src/main/resources/graphql/logistica.graphqls` es el contrato de logística y la única fuente de verdad: camiones, rutas, repartidores y posiciones.
@@ -183,7 +185,7 @@ misma en los dos casos, para no revelar qué correos tienen cuenta.
 **Medición:** `ImportadorDonantesTest` importa 10.500 filas en unos 8 segundos.
 
 ### 4.6 Camiones administrados desde donaciones (#59)
-**Decisión:** la pantalla de camiones vive en donaciones, como todas las vistas (ver
+**Decisión:** la pantalla de camiones (`/camiones`), igual que la de rutas (`/rutas`), vive en donaciones, como todas las vistas (ver
 [MVC en 1.2.1](#121-interfaz-web-mvc-con-template-engine-cliente-liviano-entrega-4)), y opera la
 flota por el GraphQL de logística con la **sesión de la persona administradora**. Donaciones
 reenvía su cookie, así que logística decide si tiene permiso, igual que si la llamara el navegador.

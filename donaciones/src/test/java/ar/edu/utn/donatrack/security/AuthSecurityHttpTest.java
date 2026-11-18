@@ -33,7 +33,7 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
   }
 
   @Test
-  void loginConCredencialesValidasGeneraCookieYPermiteAccederAlPanel() throws Exception {
+  void loginConCredencialesValidasGeneraCookieYPermiteAccederAlDashboard() throws Exception {
     HttpResponse<String> loginPage = get("/login");
     assertEquals(200, loginPage.statusCode());
     assertTrue(loginPage.body().contains("name=\"email\""));

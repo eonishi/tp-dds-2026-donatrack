@@ -41,9 +41,9 @@ Existing `@donatrack.local` demo accounts are unchanged. Use these new linked ac
 
 ### Explore each role
 
-Both donor accounts now have donations in **all seven states**, current shipments, completed/failed delivery histories and their own notification inbox. Use `/donante/donaciones`, `/donante/seguimiento` and `/donante/notificaciones` after logging in.
+Both donor accounts now have donations in **all seven states**, current shipments, completed/failed delivery histories and their own notification inbox. Use `/donaciones`, `/seguimiento` and `/notificaciones` after logging in.
 
-`demo.entidad@example.test` is **[DEMO] Comedor Encuentro**. Its `/entidad/necesidades`, `/entidad/seguimiento`, `/entidad/recepciones` and `/entidad/notificaciones` views include pending/partial/fulfilled needs, incoming shipments, completed/failed deliveries and notices. All three accounts also have their role dashboard.
+`demo.entidad@example.test` is **[DEMO] Comedor Encuentro**. Its `/necesidades`, `/seguimiento`, `/recepciones`, `/donaciones` (history) and `/notificaciones` views include pending/partial/fulfilled needs, incoming shipments, completed/failed deliveries and notices. All three accounts also have their role dashboard.
 
 Tracking can display the stationary simulated `DEMO-01` position while the logistics demo is running. It is not a live journey or a destination-linked logistics route; the limitation below still applies.
 
