@@ -71,13 +71,13 @@ class PanelPorRolHttpTest {
   void losFormulariosNoPidenIdentificadoresATipear() throws Exception {
     String admin = escenario.login("admin@donatrack.local", "admin123");
 
-    for (String seccion : new String[] {"/donaciones", "/necesidades", "/matchmaking"}) {
+    for (String seccion : new String[] {"/donaciones", "/necesidades", "/asignaciones"}) {
       String html = escenario.get(seccion, admin).body();
       assertFalse(html.contains("UUID"), seccion);
       assertFalse(html.contains("ID de"), seccion);
     }
     assertTrue(escenario.get("/donaciones", admin).body().contains("id=\"select-donante\""));
-    assertTrue(escenario.get("/matchmaking", admin).body().contains("id=\"select-donacion\""));
+    assertTrue(escenario.get("/asignaciones", admin).body().contains("id=\"select-donacion\""));
   }
 
   @Test

@@ -49,6 +49,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
           Map.entry("vencidas", "Marcamos como vencidas las donaciones con fecha pasada."),
           Map.entry("asignada", "Asignamos la donación y avisamos a la donante y a la entidad."),
           Map.entry("propuestas", "Generamos las propuestas para las donaciones en depósito."),
+          Map.entry("propuesta", "Generamos la propuesta para la donación."),
           Map.entry("camion", "Guardamos el camión."),
           Map.entry("eliminado", "Eliminamos el camión."));
 
@@ -86,6 +87,9 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
     post("/vencidas/{id}", this::marcarVencida, Role.ADMIN);
     get("/asignaciones", this::asignaciones, Role.ADMIN);
     post("/asignaciones", this::generarPropuestas, Role.ADMIN);
+    // El select no puede escribir en la ruta sin JS: el formulario manda la donación como campo.
+    post("/asignaciones/donaciones", this::matchmakingElegido, Role.ADMIN);
+    post("/asignaciones/donaciones/{id}", this::matchmakingDeDonacion, Role.ADMIN);
     post("/asignaciones/{id}", this::asignar, Role.ADMIN);
     get("/camiones", this::camiones, Role.ADMIN);
     post("/camiones", this::guardarCamion, Role.ADMIN);
@@ -146,14 +150,55 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
   private void asignaciones(Context ctx) {
     Usuario usuario = Vistas.usuario(ctx);
     Map<String, Object> modelo = Vistas.modelo(usuario);
-    modelo.put("propuestas", propuestasVista(null, null));
+    aviso(ctx, modelo);
+    renderAsignaciones(ctx, modelo, null, null, null);
+  }
+
+  private void renderAsignaciones(
+      Context ctx, Map<String, Object> modelo, UUID conError, String error, String elegida) {
+    List<Donacion> enDeposito = donaciones.getDonacionesEnEstado(EstadoDonacion.EN_DEPOSITO);
+    modelo.put("propuestas", propuestasVista(conError, error));
     modelo.put(
         "sinPropuesta",
-        donaciones.getDonacionesEnEstado(EstadoDonacion.EN_DEPOSITO).stream()
-            .filter(d -> propuestas.findPendingByDonacion(d).isEmpty())
-            .count());
-    aviso(ctx, modelo);
+        enDeposito.stream().filter(d -> propuestas.findPendingByDonacion(d).isEmpty()).count());
+    modelo.put(
+        "enDeposito",
+        enDeposito.stream()
+            .map(
+                d ->
+                    Vistas.opcion(
+                        d.getId().toString(),
+                        String.join(", ", Vistas.bienes(d)),
+                        d.getId().toString().equals(elegida)))
+            .toList());
     ctx.render("admin-asignaciones", modelo);
+  }
+
+  private void matchmakingElegido(Context ctx) {
+    ejecutarMatchmaking(ctx, ctx.formParam("donacion"));
+  }
+
+  private void matchmakingDeDonacion(Context ctx) {
+    ejecutarMatchmaking(ctx, ctx.pathParam("id"));
+  }
+
+  private void ejecutarMatchmaking(Context ctx, String id) {
+    Usuario usuario = Vistas.usuario(ctx);
+    try {
+      Donacion donacion =
+          uuid(id)
+              .flatMap(donaciones::findById)
+              .orElseThrow(() -> new IllegalArgumentException("Elegí una donación en depósito."));
+      withTransaction(
+          () -> matchmaking.ejecutarMatchmakingParaDonacion(donacion, LocalDate.now(clock)));
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      Map<String, Object> modelo = Vistas.modelo(usuario);
+      modelo.put("errorMatchmaking", e.getMessage());
+      ctx.status(400);
+      renderAsignaciones(ctx, modelo, null, null, id);
+      return;
+    }
+    ctx.redirect("/asignaciones?ok=propuesta");
   }
 
   private void generarPropuestas(Context ctx) {
@@ -182,9 +227,8 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
           e instanceof EntidadFueraDeRankingException
               ? "Esa entidad no está entre las propuestas para esta donación."
               : e.getMessage();
-      Map<String, Object> modelo = Vistas.modelo(usuario);
-      modelo.put("propuestas", propuestasVista(donacion.getId(), mensaje));
-      ctx.status(400).render("admin-asignaciones", modelo);
+      ctx.status(400);
+      renderAsignaciones(ctx, Vistas.modelo(usuario), donacion.getId(), mensaje, null);
       return;
     }
     publicador.enviarPendientes();
@@ -192,7 +236,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
   }
 
   private List<PropuestaVista> propuestasVista(UUID conError, String error) {
-    return propuestas.findAllPending().stream()
+    return matchmaking.obtenerPropuestasPendientes().stream()
         .map(
             p ->
                 donaciones
@@ -326,6 +370,14 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
         .ifPresent(aviso -> modelo.put("flash", aviso));
   }
 
+  private static Optional<UUID> uuid(String valor) {
+    try {
+      return Optional.ofNullable(valor).map(UUID::fromString);
+    } catch (IllegalArgumentException e) {
+      return Optional.empty();
+    }
+  }
+
   private static Optional<Long> numero(String valor) {
     try {
       return Optional.of(Long.parseLong(valor));
@@ -398,7 +450,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
                           c.getEntidadBeneficiaria().getId(),
                           c.getEntidadBeneficiaria().getRazonSocial(),
                           c.getPuntaje(),
-                          lista.isEmpty())));
+                          lista.size() + 1)));
       this.candidatos = lista;
     }
 
@@ -419,18 +471,21 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
     }
   }
 
-  /** Una entidad candidata. La primera es la mejor puntuada y queda elegida por defecto. */
+  /**
+   * Una entidad candidata con su posición en el ranking. La primera es la mejor puntuada y queda
+   * elegida por defecto, pero se puede elegir cualquiera.
+   */
   public static final class Candidato {
     private final Long id;
     private final String nombre;
     private final int puntaje;
-    private final boolean primera;
+    private final int posicion;
 
-    Candidato(Long id, String nombre, int puntaje, boolean primera) {
+    Candidato(Long id, String nombre, int puntaje, int posicion) {
       this.id = id;
       this.nombre = nombre;
       this.puntaje = puntaje;
-      this.primera = primera;
+      this.posicion = posicion;
     }
 
     public Long getId() {
@@ -445,8 +500,12 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
       return puntaje;
     }
 
+    public String getPosicion() {
+      return posicion + ".º";
+    }
+
     public boolean isPrimera() {
-      return primera;
+      return posicion == 1;
     }
   }
 }

@@ -147,7 +147,6 @@ class PaginasDeErrorHttpTest {
       "/donaciones",
       "/necesidades",
       "/logistica",
-      "/matchmaking",
       "/catalogo",
       "/vencidas",
       "/asignaciones",
