@@ -101,6 +101,7 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
     PropuestaRepository propuestas = new PropuestaRepositoryImpl();
     AdministracionDonaciones administracionDonaciones =
         new AdministracionDonaciones(donaciones, propuestas, notificaciones);
+    CargaDonacion cargaDonacion = new CargaDonacion(donaciones);
 
     DonanteController donanteController =
         new DonanteController(donantes, donaciones, notificaciones);
@@ -111,7 +112,7 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
             donaciones,
             donantes,
             propuestas,
-            new CargaDonacion(donaciones),
+            cargaDonacion,
             administracionDonaciones,
             subcategorias,
             posicionesCamiones);
@@ -140,6 +141,8 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
     VistasPorRol vistasPorRol =
         new VistasPorRol(
             donaciones,
+            donantes,
+            cargaDonacion,
             entidades,
             subcategorias,
             propuestas,

@@ -50,7 +50,12 @@ public class DonacionesVistasController {
           "estado", "Actualizamos el estado de la donación.",
           "foto", "Agregamos la foto a la donación.");
   private static final Map<String, String> AVISOS_LISTADO =
-      Map.of("eliminada", "Eliminamos la donación.");
+      Map.of(
+          "eliminada",
+          "Eliminamos la donación.",
+          "carga",
+          "Registramos la carga. Los bienes con la misma subcategoría, vencimiento y estado"
+              + " quedaron en una misma donación.");
 
   private final AlcanceDonaciones.PorRol alcances;
   private final SubcategoriasRepository subcategorias;

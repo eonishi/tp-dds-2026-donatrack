@@ -1,0 +1,91 @@
+{{#partial "titulo"}}Cargar donación · DonaTrack{{/partial}}
+
+{{#partial "contenido"}}
+<section class="py-4">
+    <div class="encabezado text-start mx-0 mb-4">
+        <span class="chip mb-3">Administración</span>
+        <h1 class="fs-2 fw-semibold">Cargar donación</h1>
+        <p>Agregá todos los bienes que trajo la persona antes de guardar. Los bienes con la misma subcategoría, vencimiento y estado quedan en una misma donación.</p>
+    </div>
+    {{#if errores}}
+    <div class="alert alert-danger" role="alert">
+        <p class="mb-1">Revisá estos datos:</p>
+        <ul class="mb-0">{{#each errores}}<li>{{this}}</li>{{/each}}</ul>
+    </div>
+    {{/if}}
+
+    <form method="post" action="/donaciones" class="tarjeta p-4">
+        {{!-- Enter en un campo usa el primer botón de envío: que sea "Guardar", no "Quitar". --}}
+        <button class="visually-hidden" type="submit" name="accion" value="guardar" tabindex="-1" aria-hidden="true">Guardar</button>
+        <div class="mb-4">
+            <label class="form-label small fw-semibold" for="select-donante">Persona donante</label>
+            <select class="form-select" id="select-donante" name="donanteId" required>
+                <option value="">Elegí la persona donante</option>
+                {{#each donantes}}<option value="{{valor}}"{{#if elegida}} selected{{/if}}>{{texto}}</option>{{/each}}
+            </select>
+        </div>
+
+        <datalist id="catalogo-subcategorias">{{#each sugerencias}}<option value="{{this}}">{{/each}}</datalist>
+
+        <div class="d-grid gap-3">
+            {{#each filas}}
+            <fieldset class="border rounded-3 p-3" data-bien="{{indice}}"{{#if error}} aria-describedby="bien-{{indice}}-error"{{/if}}>
+                <legend class="h6 float-none w-auto px-2 mb-0">Bien {{numero}}</legend>
+                {{#if error}}<p class="text-danger small mb-2" id="bien-{{indice}}-error">{{error}}</p>{{/if}}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="bien-{{indice}}-categoria">Categoría</label>
+                        <select class="form-select" id="bien-{{indice}}-categoria" name="bienes[{{indice}}].categoria" required>
+                            <option value="">Elegí una</option>
+                            {{#each categorias}}<option value="{{valor}}"{{#if elegida}} selected{{/if}}>{{texto}}</option>{{/each}}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="bien-{{indice}}-subcategoria">¿Qué es?</label>
+                        <input class="form-control" id="bien-{{indice}}-subcategoria" name="bienes[{{indice}}].subcategoria" list="catalogo-subcategorias" maxlength="100" placeholder="Ej.: Arroz" value="{{datos.subcategoria}}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold" for="bien-{{indice}}-cantidad">Cantidad</label>
+                        <input class="form-control" id="bien-{{indice}}-cantidad" name="bienes[{{indice}}].cantidad" type="number" min="0.01" step="0.01" value="{{datos.cantidad}}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold" for="bien-{{indice}}-unidad">Unidad</label>
+                        <select class="form-select" id="bien-{{indice}}-unidad" name="bienes[{{indice}}].unidad" required>
+                            {{#each unidades}}<option value="{{valor}}"{{#if elegida}} selected{{/if}}>{{texto}}</option>{{/each}}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="bien-{{indice}}-estado">Estado de uso</label>
+                        <select class="form-select" id="bien-{{indice}}-estado" name="bienes[{{indice}}].estadoDeUso" aria-describedby="bien-{{indice}}-estado-ayuda">
+                            <option value="">No aplica</option>
+                            {{#each estadosDeUso}}<option value="{{valor}}"{{#if elegida}} selected{{/if}}>{{texto}}</option>{{/each}}
+                        </select>
+                        <div class="form-text" id="bien-{{indice}}-estado-ayuda">Obligatorio para mobiliario y vestimenta.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="bien-{{indice}}-vence">Fecha de vencimiento</label>
+                        <input class="form-control" id="bien-{{indice}}-vence" name="bienes[{{indice}}].fechaVencimiento" type="date" value="{{datos.fechaVencimiento}}" aria-describedby="bien-{{indice}}-vence-ayuda">
+                        <div class="form-text" id="bien-{{indice}}-vence-ayuda">Obligatoria para alimentos.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="bien-{{indice}}-descripcion">Descripción</label>
+                        <input class="form-control" id="bien-{{indice}}-descripcion" name="bienes[{{indice}}].descripcion" maxlength="255" placeholder="Ej.: Paquetes de 1 kg" value="{{datos.descripcion}}" required>
+                    </div>
+                </div>
+                {{#if ../variasFilas}}
+                <button class="btn btn-outline-danger btn-sm rounded-pill mt-3" type="submit" name="accion" value="quitar-bien:{{indice}}" formnovalidate>Quitar el bien {{numero}}</button>
+                {{/if}}
+            </fieldset>
+            {{/each}}
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            {{#if puedeAgregar}}<button class="btn btn-outline-primary rounded-pill" type="submit" name="accion" value="agregar-bien" formnovalidate>Agregar bien</button>{{/if}}
+            <button class="btn btn-primary rounded-pill px-4" type="submit" name="accion" value="guardar">Guardar la carga</button>
+            <a class="btn btn-link" href="/donaciones">Cancelar</a>
+        </div>
+    </form>
+</section>
+{{/partial}}
+
+{{> layout}}
