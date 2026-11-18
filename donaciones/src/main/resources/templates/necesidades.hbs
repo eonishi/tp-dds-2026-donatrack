@@ -3,15 +3,34 @@
 {{#partial "contenido"}}
 <section class="py-4">
     <div class="encabezado text-start mx-0 mb-4">
-        <span class="chip mb-3">{{entidad}}</span>
+        {{#if entidad}}<span class="chip mb-3">{{entidad}}</span>{{/if}}
         <h1 class="fs-2 fw-semibold">Necesidades</h1>
+        {{#if eligeEntidad}}
+        <p>Elegí una entidad para ver lo que necesita y cargarle necesidades.</p>
+        {{else}}
         <p>Lo que necesita tu entidad. Con esto elegimos qué donaciones te asignamos.</p>
+        {{/if}}
     </div>
 
+    {{#if eligeEntidad}}
+    <form method="get" action="/necesidades" class="tarjeta p-3 mb-4 d-flex flex-wrap align-items-end gap-3">
+        <div class="flex-grow-1">
+            <label class="form-label small fw-semibold" for="entidad">Entidad</label>
+            <select class="form-select" id="entidad" name="entidad" required>
+                <option value="">Elegí una</option>
+                {{#each entidades}}<option value="{{valor}}"{{#if elegida}} selected{{/if}}>{{texto}}</option>{{/each}}
+            </select>
+        </div>
+        <button class="btn btn-outline-primary rounded-pill px-4" type="submit">Ver necesidades</button>
+    </form>
+    {{/if}}
+
+    {{#if entidad}}
     <div class="row g-4">
         <div class="col-lg-5">
-            <form method="post" action="/entidad/necesidades" class="tarjeta p-4" novalidate>
+            <form method="post" action="/necesidades" class="tarjeta p-4" novalidate>
                 <h2 class="h5 mb-3">Cargar una necesidad</h2>
+                {{#if eligeEntidad}}<input type="hidden" name="entidadId" value="{{entidadId}}">{{/if}}
                 {{#if error}}<div class="alert alert-danger py-2 small" role="alert">{{error}}</div>{{/if}}
 
                 <fieldset class="mb-3">
@@ -81,7 +100,8 @@
                     </div>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="small text-body-secondary">Recibido: {{progreso}}</span>
-                        <form method="post" action="/entidad/necesidades/{{id}}/eliminar" class="m-0">
+                        <form method="post" action="/necesidades/{{id}}/eliminar" class="m-0">
+                            {{#if ../eligeEntidad}}<input type="hidden" name="entidadId" value="{{../entidadId}}">{{/if}}
                             <button class="btn btn-sm btn-link text-danger p-0" type="submit">Eliminar</button>
                         </form>
                     </div>
@@ -89,10 +109,13 @@
                 {{/each}}
             </div>
             {{else}}
-            <div class="tarjeta p-4 text-center"><p class="mb-0">Todavía no cargaste necesidades. Sin ellas no podemos asignarte donaciones.</p></div>
+            <div class="tarjeta p-4 text-center"><p class="mb-0">{{#if eligeEntidad}}Esta entidad todavía no cargó necesidades.{{else}}Todavía no cargaste necesidades. Sin ellas no podemos asignarte donaciones.{{/if}}</p></div>
             {{/if}}
         </div>
     </div>
+    {{else}}
+    {{#if error}}<div class="alert alert-danger py-2 small" role="alert">{{error}}</div>{{/if}}
+    {{/if}}
 </section>
 {{/partial}}
 

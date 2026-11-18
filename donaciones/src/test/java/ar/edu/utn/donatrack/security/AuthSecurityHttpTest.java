@@ -182,9 +182,9 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
     assertEquals(302, loginResponse.statusCode());
     String cookie = loginResponse.headers().firstValue("Set-Cookie").orElse("");
     assertEquals(200, get("/dashboard", cookie).statusCode());
-    assertEquals(200, get("/entidad/necesidades", cookie).statusCode());
+    assertEquals(200, get("/necesidades", cookie).statusCode());
     HttpRequest alta =
-        HttpRequest.newBuilder(URI.create(baseUrl + "/entidad/necesidades"))
+        HttpRequest.newBuilder(URI.create(baseUrl + "/necesidades"))
             .header("Cookie", cookie)
             .header("Content-Type", "application/x-www-form-urlencoded")
             .POST(
@@ -193,7 +193,7 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
             .build();
     HttpResponse<String> respuesta = client.send(alta, HttpResponse.BodyHandlers.ofString());
     assertEquals(302, respuesta.statusCode(), respuesta.body());
-    assertTrue(get("/entidad/necesidades", cookie).body().contains("ArrozDemo"));
+    assertTrue(get("/necesidades", cookie).body().contains("ArrozDemo"));
   }
 
   @Test

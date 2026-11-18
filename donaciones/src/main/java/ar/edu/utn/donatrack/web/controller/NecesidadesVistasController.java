@@ -14,127 +14,119 @@ import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
 import ar.edu.utn.donatrack.bienes.UnidadMedida;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
+import ar.edu.utn.donatrack.web.controller.Formularios.DatoInvalido;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.http.Context;
-import io.javalin.http.ForbiddenResponse;
 import io.javalin.http.NotFoundResponse;
+import io.javalin.security.RouteRole;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-/** Vistas de la entidad beneficiaria: sus necesidades. */
-public class EntidadVistasController implements WithSimplePersistenceUnit {
+/**
+ * Las necesidades de las entidades beneficiarias, en una sola ruta {@code /necesidades}. El alcance
+ * sale de la sesión ({@link AlcanceNecesidades}): la entidad ve y carga las suyas; la
+ * administración elige la entidad. Las acciones vuelven a verificar de quién es cada necesidad.
+ */
+public class NecesidadesVistasController implements WithSimplePersistenceUnit {
+  private static final RouteRole[] ENTIDAD_O_ADMIN = {Role.BENEFICIARIO, Role.ADMIN};
   private static final Map<String, String> AVISOS =
       Map.of(
           "agregada", "Agregamos la necesidad. La vamos a tener en cuenta al asignar donaciones.",
           "eliminada", "Eliminamos la necesidad.");
 
+  private final AlcanceNecesidades.PorRol alcances;
   private final BeneficiariosRepository entidades;
   private final SubcategoriasRepository subcategorias;
 
-  EntidadVistasController(
+  NecesidadesVistasController(
       BeneficiariosRepository entidades, SubcategoriasRepository subcategorias) {
+    this.alcances = new AlcanceNecesidades.PorRol(entidades);
     this.entidades = entidades;
     this.subcategorias = subcategorias;
   }
 
   public void routes() {
-    get("/entidad/necesidades", this::necesidades, Role.BENEFICIARIO);
-    post("/entidad/necesidades", this::agregarNecesidad, Role.BENEFICIARIO);
-    post("/entidad/necesidades/{id}/eliminar", this::eliminarNecesidad, Role.BENEFICIARIO);
+    get("/necesidades", this::necesidades, ENTIDAD_O_ADMIN);
+    post("/necesidades", this::agregar, ENTIDAD_O_ADMIN);
+    post("/necesidades/{id}/eliminar", this::eliminar, ENTIDAD_O_ADMIN);
   }
 
   private void necesidades(Context ctx) {
     Usuario usuario = Vistas.usuario(ctx);
-    EntidadBeneficiaria entidad = propia(usuario);
-    Map<String, Object> modelo = modeloNecesidades(usuario, entidad, Map.of());
+    AlcanceNecesidades alcance = alcances.de(usuario);
+    EntidadBeneficiaria entidad = alcance.entidad(ctx.queryParam("entidad")).orElse(null);
+    Map<String, Object> modelo = modelo(usuario, alcance, entidad, Map.of());
     Optional.ofNullable(ctx.queryParam("ok"))
         .map(AVISOS::get)
         .ifPresent(aviso -> modelo.put("flash", aviso));
-    ctx.render("entidad-necesidades", modelo);
+    ctx.render("necesidades", modelo);
   }
 
-  private void agregarNecesidad(Context ctx) {
+  private void agregar(Context ctx) {
     Usuario usuario = Vistas.usuario(ctx);
-    EntidadBeneficiaria entidad = propia(usuario);
-    Map<String, String> datos = new HashMap<>();
-    for (String campo :
-        List.of(
-            "tipo", "periodo", "categoria", "subcategoria", "cantidad", "unidad", "descripcion")) {
-      datos.put(campo, Optional.ofNullable(ctx.formParam(campo)).map(String::trim).orElse(""));
-    }
+    AlcanceNecesidades alcance = alcances.de(usuario);
+    Optional<EntidadBeneficiaria> elegida = alcance.entidad(ctx.formParam("entidadId"));
+    Map<String, String> datos = FormularioNecesidad.datos(ctx);
+    EntidadBeneficiaria entidad;
     try {
-      Categoria categoria = enumerado(Categoria.class, datos.get("categoria"), "la categoría");
-      UnidadMedida unidad = enumerado(UnidadMedida.class, datos.get("unidad"), "la unidad");
-      String nombre = obligatorio(datos.get("subcategoria"), "Indicá qué necesitás.");
-      String descripcion = obligatorio(datos.get("descripcion"), "Agregá una descripción.");
-      double cantidad = cantidad(datos.get("cantidad"));
-      boolean recurrente = "RECURRENTE".equals(datos.get("tipo"));
-      TipoPeriodo periodo =
-          recurrente ? enumerado(TipoPeriodo.class, datos.get("periodo"), "cada cuánto") : null;
+      EntidadBeneficiaria destino =
+          elegida.orElseThrow(() -> new DatoInvalido("Elegí la entidad."));
+      FormularioNecesidad necesidad = FormularioNecesidad.validar(datos);
       withTransaction(
           () -> {
-            SubCategoria subcategoria =
-                subcategorias.obtenerOrCrear(nombre, categoria, new HashMap<>());
-            if (recurrente) {
-              NecesidadRecurrente necesidad =
-                  new NecesidadRecurrente(subcategoria, cantidad, unidad, descripcion);
-              necesidad.setPeriodo(periodo);
-              entidad.agregarNecesidadRecurrente(necesidad);
-            } else {
-              entidad.agregarNecesidadExtraordinaria(
-                  new Necesidad(subcategoria, cantidad, unidad, descripcion));
-            }
-            entidades.save(entidad);
+            necesidad.agregarA(destino, subcategorias);
+            entidades.save(destino);
           });
-    } catch (IllegalArgumentException | IllegalStateException e) {
-      Map<String, Object> modelo = modeloNecesidades(usuario, entidad, datos);
+      entidad = destino;
+    } catch (DatoInvalido | IllegalArgumentException | IllegalStateException e) {
+      Map<String, Object> modelo = modelo(usuario, alcance, elegida.orElse(null), datos);
       modelo.put("error", e.getMessage());
-      ctx.status(400).render("entidad-necesidades", modelo);
+      ctx.status(400).render("necesidades", modelo);
       return;
     }
-    ctx.redirect("/entidad/necesidades?ok=agregada");
+    ctx.redirect(alcance.destino(entidad, "agregada"));
   }
 
-  private void eliminarNecesidad(Context ctx) {
-    Usuario usuario = Vistas.usuario(ctx);
-    EntidadBeneficiaria entidad = propia(usuario);
+  private void eliminar(Context ctx) {
+    AlcanceNecesidades alcance = alcances.de(Vistas.usuario(ctx));
+    EntidadBeneficiaria entidad =
+        alcance.entidad(ctx.formParam("entidadId")).orElseThrow(NotFoundResponse::new);
     UUID id;
     try {
       id = UUID.fromString(ctx.pathParam("id"));
     } catch (IllegalArgumentException e) {
       throw new NotFoundResponse();
     }
+    // Una necesidad de otra entidad da 404, para no revelar que existe.
     if (entidad.buscarNecesidad(id).isEmpty()) {
       throw new NotFoundResponse();
     }
     withTransaction(() -> entidad.eliminarNecesidad(id));
-    ctx.redirect("/entidad/necesidades?ok=eliminada");
+    ctx.redirect(alcance.destino(entidad, "eliminada"));
   }
 
-  /** La entidad de la sesión. Una cuenta sin entidad vinculada no puede cargar necesidades. */
-  private EntidadBeneficiaria propia(Usuario usuario) {
-    return usuario
-        .getEntidadId()
-        .flatMap(entidades::findById)
-        .orElseThrow(() -> new ForbiddenResponse("La cuenta no tiene una entidad vinculada."));
-  }
-
-  private Map<String, Object> modeloNecesidades(
-      Usuario usuario, EntidadBeneficiaria entidad, Map<String, String> datos) {
+  private Map<String, Object> modelo(
+      Usuario usuario,
+      AlcanceNecesidades alcance,
+      EntidadBeneficiaria entidad,
+      Map<String, String> datos) {
     Map<String, Object> modelo = Vistas.modelo(usuario);
-    modelo.put("entidad", entidad.getRazonSocial());
-    modelo.put(
-        "necesidades",
-        Stream.concat(
-                entidad.getNecesidadesExtraordinarias().stream(),
-                entidad.getNecesidadesRecurrentes().stream())
-            .map(NecesidadVista::new)
-            .toList());
+    modelo.put("eligeEntidad", alcance.eligeEntidad());
+    modelo.put("entidades", alcance.entidades(entidad));
+    if (entidad != null) {
+      modelo.put("entidad", entidad.getRazonSocial());
+      modelo.put("entidadId", entidad.getId());
+      modelo.put(
+          "necesidades",
+          Stream.concat(
+                  entidad.getNecesidadesExtraordinarias().stream(),
+                  entidad.getNecesidadesRecurrentes().stream())
+              .map(NecesidadVista::new)
+              .toList());
+    }
     modelo.put("datos", datos);
     modelo.put(
         "categorias",
@@ -164,33 +156,6 @@ public class EntidadVistasController implements WithSimplePersistenceUnit {
     modelo.put("recurrente", "RECURRENTE".equals(datos.get("tipo")));
     modelo.put("mensual", "MENSUAL".equals(datos.get("periodo")));
     return modelo;
-  }
-
-  private static double cantidad(String valor) {
-    try {
-      double cantidad = Double.parseDouble(valor.replace(',', '.'));
-      if (!Double.isFinite(cantidad) || cantidad <= 0) {
-        throw new IllegalArgumentException("La cantidad tiene que ser mayor a cero.");
-      }
-      return cantidad;
-    } catch (NumberFormatException e) {
-      throw new IllegalArgumentException("La cantidad tiene que ser un número.");
-    }
-  }
-
-  private static String obligatorio(String valor, String mensaje) {
-    if (valor == null || valor.isBlank()) {
-      throw new IllegalArgumentException(mensaje);
-    }
-    return valor;
-  }
-
-  private static <E extends Enum<E>> E enumerado(Class<E> tipo, String valor, String campo) {
-    try {
-      return Enum.valueOf(tipo, valor);
-    } catch (IllegalArgumentException | NullPointerException e) {
-      throw new IllegalArgumentException("Elegí " + campo + ".");
-    }
   }
 
   /** Una necesidad en la lista de la entidad (getters para Handlebars). */

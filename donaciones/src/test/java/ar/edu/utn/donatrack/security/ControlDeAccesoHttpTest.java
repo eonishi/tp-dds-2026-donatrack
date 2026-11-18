@@ -36,19 +36,15 @@ class ControlDeAccesoHttpTest implements WithSimplePersistenceUnit {
   void laAdministracionNoEntraALasPantallasDeDonanteNiDeEntidad() throws Exception {
     String admin = escenario.admin();
     for (String ruta :
-        new String[] {
-          "/donante/donaciones",
-          "/seguimiento",
-          "/notificaciones",
-          "/entidad/necesidades",
-          "/recepciones"
-        }) {
+        new String[] {"/donante/donaciones", "/seguimiento", "/notificaciones", "/recepciones"}) {
       assertEquals(403, escenario.get(ruta, admin).statusCode(), ruta);
     }
     // Sus propias pantallas, incluidos los listados de donantes y entidades, sí.
     assertEquals(200, escenario.get("/admin/donantes", admin).statusCode());
     assertEquals(200, escenario.get("/admin/entidades", admin).statusCode());
     assertEquals(200, escenario.get("/dashboard", admin).statusCode());
+    // Las necesidades son un recurso compartido: la administración elige la entidad.
+    assertEquals(200, escenario.get("/necesidades", admin).statusCode());
   }
 
   @Test
@@ -68,10 +64,10 @@ class ControlDeAccesoHttpTest implements WithSimplePersistenceUnit {
     String entidad = escenario.sesionDeEntidad(comedor, "comedor@example.org");
 
     assertEquals(200, escenario.get("/donante/donaciones", donante).statusCode());
-    assertEquals(403, escenario.get("/entidad/necesidades", donante).statusCode());
+    assertEquals(403, escenario.get("/necesidades", donante).statusCode());
     assertEquals(403, escenario.get("/admin/entidades", donante).statusCode());
 
-    assertEquals(200, escenario.get("/entidad/necesidades", entidad).statusCode());
+    assertEquals(200, escenario.get("/necesidades", entidad).statusCode());
     assertEquals(403, escenario.get("/donante/donaciones", entidad).statusCode());
     assertEquals(403, escenario.get("/admin/donantes", entidad).statusCode());
   }

@@ -87,10 +87,9 @@ class PanelPorRolHttpTest {
 
     String html = escenario.get("/necesidades", cookie).body();
 
-    assertTrue(
-        html.contains(
-            "type=\"hidden\" id=\"select-entidad\" name=\"entidadId\" value=\"" + entidad + "\""));
-    assertTrue(html.contains("Necesidades de tu entidad"));
+    assertTrue(html.contains("Comedor Propio"), html);
+    assertFalse(html.contains("name=\"entidad\""), "no elige entidad");
+    assertFalse(html.contains("name=\"entidadId\""), "ni la manda en el formulario");
     escenario.limpiar();
   }
 }

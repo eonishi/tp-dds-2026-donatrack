@@ -16,7 +16,7 @@ import java.time.Clock;
 public final class VistasPorRol {
   private final CuentaVistasController cuenta;
   private final DonanteVistasController donante;
-  private final EntidadVistasController entidad;
+  private final NecesidadesVistasController necesidades;
   private final AdminVistasController admin;
   private final CatalogoVistasController catalogo;
   private final LogisticaVistasController logistica;
@@ -37,7 +37,7 @@ public final class VistasPorRol {
     this.cuenta =
         new CuentaVistasController(new Alcance.PorRol(donaciones, bandeja), bandeja, seguimiento);
     this.donante = new DonanteVistasController(donaciones, subcategorias);
-    this.entidad = new EntidadVistasController(entidades, subcategorias);
+    this.necesidades = new NecesidadesVistasController(entidades, subcategorias);
     this.catalogo = new CatalogoVistasController(subcategorias);
     this.logistica = new LogisticaVistasController(flota);
     this.admin =
@@ -55,7 +55,7 @@ public final class VistasPorRol {
   public void routes() {
     cuenta.routes();
     donante.routes();
-    entidad.routes();
+    necesidades.routes();
     admin.routes();
     catalogo.routes();
     logistica.routes();

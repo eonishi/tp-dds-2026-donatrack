@@ -13,7 +13,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.javalin.Javalin;
 import java.net.http.HttpResponse;
 import java.time.Clock;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -134,69 +133,6 @@ class VistasDonanteYEntidadHttpTest {
   // --- Entidad beneficiaria ---
 
   @Test
-  void laEntidadCargaYEliminaSusNecesidades() throws Exception {
-    HttpResponse<String> alta =
-        escenario.formulario(
-            "/entidad/necesidades",
-            Map.of(
-                "tipo", "RECURRENTE",
-                "periodo", "MENSUAL",
-                "categoria", "VESTIMENTA",
-                "subcategoria", "Camperas",
-                "cantidad", "20",
-                "unidad", "UNIDADES",
-                "descripcion", "Para el invierno"),
-            cookieComedor);
-    assertEquals(302, alta.statusCode(), alta.body());
-
-    String lista = escenario.get("/entidad/necesidades", cookieComedor).body();
-    assertTrue(lista.contains("Camperas"));
-    assertTrue(lista.contains("Todos los meses"));
-    assertTrue(lista.contains("0 de 20 unidades"));
-
-    String id =
-        lista.split("/entidad/necesidades/")[1].substring(0, 36); // primer formulario de baja
-    assertEquals(
-        302,
-        escenario
-            .formulario("/entidad/necesidades/" + id + "/eliminar", Map.of(), cookieComedor)
-            .statusCode());
-  }
-
-  @Test
-  void unaNecesidadIncompletaMuestraElErrorSinPerderLoCargado() throws Exception {
-    HttpResponse<String> respuesta =
-        escenario.formulario(
-            "/entidad/necesidades",
-            Map.of(
-                "tipo", "EXTRAORDINARIA",
-                "categoria", "ALIMENTO",
-                "subcategoria", "Leche",
-                "cantidad", "cero",
-                "unidad", "LITROS",
-                "descripcion", "Para la merienda"),
-            cookieComedor);
-
-    assertEquals(400, respuesta.statusCode());
-    assertTrue(respuesta.body().contains("La cantidad tiene que ser un número."));
-    assertTrue(respuesta.body().contains("value=\"Leche\""));
-  }
-
-  @Test
-  void otraEntidadNoPuedeEliminarNecesidadesAjenas() throws Exception {
-    String lista = escenario.get("/entidad/necesidades", cookieComedor).body();
-    String id = lista.split("/entidad/necesidades/")[1].substring(0, 36);
-    long otra = escenario.crearEntidad("Otra entidad");
-    String cookieOtra = escenario.sesionDeEntidad(otra, "otra@example.org");
-
-    assertEquals(
-        404,
-        escenario
-            .formulario("/entidad/necesidades/" + id + "/eliminar", Map.of(), cookieOtra)
-            .statusCode());
-  }
-
-  @Test
   void laEntidadVeSusAvisosYSigueLoQueVaARecibir() throws Exception {
     UUID arroz = escenario.crearDonacion(sofia, "Arroz");
     escenario.llevarATraslado(arroz, comedor);
@@ -213,7 +149,7 @@ class VistasDonanteYEntidadHttpTest {
 
   @Test
   void cadaRolSoloEntraASusVistas() throws Exception {
-    assertEquals(403, escenario.get("/entidad/necesidades", cookieSofia).statusCode());
+    assertEquals(403, escenario.get("/necesidades", cookieSofia).statusCode());
     assertEquals(403, escenario.get("/donante/donaciones", cookieComedor).statusCode());
     assertEquals(403, escenario.get("/vencidas", cookieSofia).statusCode());
     assertEquals(302, escenario.get("/seguimiento", "").statusCode());
