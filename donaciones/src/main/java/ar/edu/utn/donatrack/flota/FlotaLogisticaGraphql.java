@@ -13,9 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Cliente del contrato GraphQL de logística para la flota ({@code POST /logistica/graphql}). */
+/**
+ * Cliente del contrato GraphQL de logística para la flota y sus rutas ({@code POST
+ * /logistica/graphql}).
+ */
 public class FlotaLogisticaGraphql implements FlotaLogistica {
   private static final String CAMPOS = "patente volumenM3 alturaM capacidadCargaKg";
+  private static final String CAMPOS_RUTA =
+      "id enCurso camion { patente } destinos { direccion donaciones }";
 
   private final String logisticaUrl;
   private final HttpClient httpClient;
@@ -70,6 +75,48 @@ public class FlotaLogisticaGraphql implements FlotaLogistica {
             Map.of("patente", patente))
         .path("eliminarCamion")
         .asBoolean();
+  }
+
+  @Override
+  public List<Ruta> rutas(String sesion) {
+    JsonNode datos = ejecutar(sesion, "{ rutas { " + CAMPOS_RUTA + " } }", Map.of());
+    List<Ruta> rutas = new ArrayList<>();
+    datos.path("rutas").forEach(r -> rutas.add(ruta(r)));
+    return rutas;
+  }
+
+  @Override
+  public Ruta iniciarRuta(String sesion, String id) {
+    return mutarRuta(sesion, "iniciarRuta", id);
+  }
+
+  @Override
+  public Ruta finalizarRuta(String sesion, String id) {
+    return mutarRuta(sesion, "finalizarRuta", id);
+  }
+
+  private Ruta mutarRuta(String sesion, String mutacion, String id) {
+    return ruta(
+        ejecutar(
+                sesion,
+                "mutation($id: ID!) { " + mutacion + "(id: $id) { " + CAMPOS_RUTA + " } }",
+                Map.of("id", id))
+            .path(mutacion));
+  }
+
+  private static Ruta ruta(JsonNode nodo) {
+    List<String> direcciones = new ArrayList<>();
+    int donaciones = 0;
+    for (JsonNode destino : nodo.path("destinos")) {
+      direcciones.add(destino.path("direccion").asText());
+      donaciones += destino.path("donaciones").size();
+    }
+    return new Ruta(
+        nodo.path("id").asText(),
+        nodo.path("camion").path("patente").asText(),
+        nodo.path("enCurso").asBoolean(),
+        direcciones,
+        donaciones);
   }
 
   private static Map<String, Object> input(Camion camion) {
