@@ -9,7 +9,7 @@
             <p class="mb-0">Los algoritmos de selección propusieron estas entidades. Elegí a cuál va cada donación.</p>
         </div>
         {{#if sinPropuesta}}
-        <form method="post" action="/admin/asignaciones" class="m-0">
+        <form method="post" action="/asignaciones" class="m-0">
             <button class="btn btn-outline-primary rounded-pill px-4" type="submit">Generar propuestas ({{sinPropuesta}} sin propuesta)</button>
         </form>
         {{/if}}
@@ -19,7 +19,7 @@
     <div class="row g-4">
         {{#each propuestas}}
         <div class="col-lg-6">
-            <form method="post" action="/admin/asignaciones/{{id}}" class="tarjeta p-4 h-100 d-flex flex-column">
+            <form method="post" action="/asignaciones/{{id}}" class="tarjeta p-4 h-100 d-flex flex-column">
                 <h2 class="h6">Donación</h2>
                 <ul class="small mb-3 ps-3">{{#each bienes}}<li>{{this}}</li>{{/each}}</ul>
                 {{#if error}}<div class="alert alert-danger py-2 small" role="alert">{{error}}</div>{{/if}}

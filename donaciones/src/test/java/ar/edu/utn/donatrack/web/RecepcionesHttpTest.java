@@ -47,25 +47,24 @@ class RecepcionesHttpTest {
 
   @Test
   void laEntidadVeLoQueEstaEnCaminoConElCamion() throws Exception {
-    HttpResponse<String> pagina = escenario.get("/entidad/recepciones", cookieEntidad);
+    HttpResponse<String> pagina = escenario.get("/recepciones", cookieEntidad);
 
     assertEquals(200, pagina.statusCode());
     assertTrue(pagina.body().contains("10 kilogramos de Arroz"));
     assertTrue(pagina.body().contains(EscenarioHttp.PATENTE));
-    assertTrue(pagina.body().contains("/entidad/recepciones/" + donacion + "/confirmar"));
+    assertTrue(pagina.body().contains("/recepciones/" + donacion + "/confirmacion"));
   }
 
   @Test
   void confirmaConFotosYLaEntregaQuedaPublicadaConEllas() throws Exception {
     HttpResponse<String> respuesta =
         escenario.subir(
-            "/entidad/recepciones/" + donacion + "/confirmar",
+            "/recepciones/" + donacion + "/confirmacion",
             List.of(new Archivo("fotos", "recibido.png", "image/png", EscenarioHttp.png())),
             cookieEntidad);
 
     assertEquals(302, respuesta.statusCode(), respuesta.body());
-    assertEquals(
-        "/entidad/recepciones?ok=confirmada", respuesta.headers().firstValue("Location").get());
+    assertEquals("/recepciones?ok=confirmada", respuesta.headers().firstValue("Location").get());
     assertEquals("ENTREGADA", escenario.estado(donacion));
 
     String publica = escenario.get("/entregas", "").body();
@@ -79,14 +78,13 @@ class RecepcionesHttpTest {
   @Test
   void sinFotosOConUnArchivoQueNoEsImagenNoConfirma() throws Exception {
     HttpResponse<String> sinFotos =
-        escenario.subir(
-            "/entidad/recepciones/" + donacion + "/confirmar", List.of(), cookieEntidad);
+        escenario.subir("/recepciones/" + donacion + "/confirmacion", List.of(), cookieEntidad);
     assertEquals(400, sinFotos.statusCode());
     assertTrue(sinFotos.body().contains("Subí al menos una foto"));
 
     HttpResponse<String> falsa =
         escenario.subir(
-            "/entidad/recepciones/" + donacion + "/confirmar",
+            "/recepciones/" + donacion + "/confirmacion",
             List.of(
                 new Archivo(
                     "fotos",
@@ -105,7 +103,7 @@ class RecepcionesHttpTest {
   void reportaUnProblemaConElMotivo() throws Exception {
     HttpResponse<String> respuesta =
         escenario.formulario(
-            "/entidad/recepciones/" + donacion + "/reportar",
+            "/recepciones/" + donacion + "/falla",
             Map.of("motivo", "Llegó con los paquetes rotos"),
             cookieEntidad);
 
@@ -120,23 +118,23 @@ class RecepcionesHttpTest {
 
     HttpResponse<String> respuesta =
         escenario.subir(
-            "/entidad/recepciones/" + donacion + "/confirmar",
+            "/recepciones/" + donacion + "/confirmacion",
             List.of(new Archivo("fotos", "x.png", "image/png", EscenarioHttp.png())),
             cookieOtra);
 
     assertEquals(404, respuesta.statusCode());
-    assertFalse(escenario.get("/entidad/recepciones", cookieOtra).body().contains("Arroz"));
+    assertFalse(escenario.get("/recepciones", cookieOtra).body().contains("Arroz"));
     assertEquals("EN_TRASLADO", escenario.estado(donacion));
   }
 
   @Test
   void soloEntraUnaEntidadConSesion() throws Exception {
-    HttpResponse<String> sinSesion = escenario.get("/entidad/recepciones", "");
+    HttpResponse<String> sinSesion = escenario.get("/recepciones", "");
     assertEquals(302, sinSesion.statusCode());
     assertEquals("/login", sinSesion.headers().firstValue("Location").get());
 
     String donante = escenario.login("donante@donatrack.local", "donante123");
-    assertEquals(403, escenario.get("/entidad/recepciones", donante).statusCode());
+    assertEquals(403, escenario.get("/recepciones", donante).statusCode());
   }
 
   @Test

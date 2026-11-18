@@ -144,16 +144,15 @@ class PaginasDeErrorHttpTest {
       "/legal",
       "/registro",
       "/dashboard",
-      "/perfil",
       "/donaciones",
       "/necesidades",
       "/logistica",
       "/matchmaking",
       "/catalogo",
-      "/admin/vencidas",
-      "/admin/asignaciones",
-      "/admin/camiones",
-      "/admin/importar",
+      "/vencidas",
+      "/asignaciones",
+      "/camiones",
+      "/importaciones",
       "/activar"
     };
 

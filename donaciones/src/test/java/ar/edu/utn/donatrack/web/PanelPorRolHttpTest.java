@@ -52,8 +52,8 @@ class PanelPorRolHttpTest {
     String entidad = escenario.login("beneficiario@donatrack.local", "beneficiario123");
     String donante = escenario.login("donante@donatrack.local", "donante123");
 
-    assertTrue(escenario.get("/dashboard", entidad).body().contains("/entidad/recepciones"));
-    assertFalse(escenario.get("/dashboard", donante).body().contains("/entidad/recepciones"));
+    assertTrue(escenario.get("/dashboard", entidad).body().contains("/recepciones"));
+    assertFalse(escenario.get("/dashboard", donante).body().contains("/recepciones"));
   }
 
   @Test

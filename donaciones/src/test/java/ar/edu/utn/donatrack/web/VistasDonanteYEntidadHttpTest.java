@@ -102,13 +102,12 @@ class VistasDonanteYEntidadHttpTest {
     escenario.llevarATraslado(arroz, comedor);
     new UbicadorEntidades(direccion -> Optional.of(ApiDePrueba.UBICACION), 0).ubicarPendientes();
 
-    HttpResponse<String> pagina = escenario.get("/donante/seguimiento", cookieSofia);
+    HttpResponse<String> pagina = escenario.get("/seguimiento", cookieSofia);
     assertEquals(200, pagina.statusCode());
     assertTrue(pagina.body().contains("data-mapa=\"seguimiento\""));
     assertTrue(pagina.body().contains("Camión " + EscenarioHttp.PATENTE));
 
-    JsonNode entregas =
-        escenario.leer(escenario.get("/donante/seguimiento/posiciones", cookieSofia));
+    JsonNode entregas = escenario.leer(escenario.get("/seguimiento/posiciones", cookieSofia));
     assertEquals(1, entregas.size());
     JsonNode entrega = entregas.get(0);
     assertEquals(EscenarioHttp.PATENTE, entrega.get("camion").asText());
@@ -123,11 +122,11 @@ class VistasDonanteYEntidadHttpTest {
     UUID arroz = escenario.crearDonacion(sofia, "Arroz");
     escenario.asignar(arroz, comedor);
 
-    String primera = escenario.get("/donante/notificaciones", cookieSofia).body();
+    String primera = escenario.get("/notificaciones", cookieSofia).body();
     assertTrue(primera.contains("Tu donación ha sido asignada a Comedor Los Pibes."));
     assertTrue(primera.contains(">Nuevo<"));
 
-    String segunda = escenario.get("/donante/notificaciones", cookieSofia).body();
+    String segunda = escenario.get("/notificaciones", cookieSofia).body();
     assertTrue(segunda.contains("Tu donación ha sido asignada"));
     assertFalse(segunda.contains(">Nuevo<"), "al volver ya están leídos");
   }
@@ -204,11 +203,10 @@ class VistasDonanteYEntidadHttpTest {
 
     assertTrue(
         escenario
-            .get("/entidad/notificaciones", cookieComedor)
+            .get("/notificaciones", cookieComedor)
             .body()
             .contains("Se ha asignado una donación a tu entidad."));
-    JsonNode entregas =
-        escenario.leer(escenario.get("/entidad/seguimiento/posiciones", cookieComedor));
+    JsonNode entregas = escenario.leer(escenario.get("/seguimiento/posiciones", cookieComedor));
     assertEquals(1, entregas.size());
     assertEquals(EscenarioHttp.PATENTE, entregas.get(0).get("camion").asText());
   }
@@ -217,8 +215,8 @@ class VistasDonanteYEntidadHttpTest {
   void cadaRolSoloEntraASusVistas() throws Exception {
     assertEquals(403, escenario.get("/entidad/necesidades", cookieSofia).statusCode());
     assertEquals(403, escenario.get("/donante/donaciones", cookieComedor).statusCode());
-    assertEquals(403, escenario.get("/admin/vencidas", cookieSofia).statusCode());
-    assertEquals(302, escenario.get("/donante/seguimiento", "").statusCode());
+    assertEquals(403, escenario.get("/vencidas", cookieSofia).statusCode());
+    assertEquals(302, escenario.get("/seguimiento", "").statusCode());
   }
 
   // --- Mapa público (#43) ---

@@ -12,9 +12,6 @@ import ar.edu.utn.donatrack.bienes.Categoria;
 import ar.edu.utn.donatrack.bienes.SubCategoria;
 import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
 import ar.edu.utn.donatrack.bienes.UnidadMedida;
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
@@ -29,7 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-/** Vistas de la entidad beneficiaria: sus necesidades, el seguimiento y sus avisos. */
+/** Vistas de la entidad beneficiaria: sus necesidades. */
 public class EntidadVistasController implements WithSimplePersistenceUnit {
   private static final Map<String, String> AVISOS =
       Map.of(
@@ -38,30 +35,17 @@ public class EntidadVistasController implements WithSimplePersistenceUnit {
 
   private final BeneficiariosRepository entidades;
   private final SubcategoriasRepository subcategorias;
-  private final DonacionesRepository donaciones;
-  private final BandejaNotificacionesRepository bandeja;
-  private final Seguimiento seguimiento;
 
   EntidadVistasController(
-      BeneficiariosRepository entidades,
-      SubcategoriasRepository subcategorias,
-      DonacionesRepository donaciones,
-      BandejaNotificacionesRepository bandeja,
-      Seguimiento seguimiento) {
+      BeneficiariosRepository entidades, SubcategoriasRepository subcategorias) {
     this.entidades = entidades;
     this.subcategorias = subcategorias;
-    this.donaciones = donaciones;
-    this.bandeja = bandeja;
-    this.seguimiento = seguimiento;
   }
 
   public void routes() {
     get("/entidad/necesidades", this::necesidades, Role.BENEFICIARIO);
     post("/entidad/necesidades", this::agregarNecesidad, Role.BENEFICIARIO);
     post("/entidad/necesidades/{id}/eliminar", this::eliminarNecesidad, Role.BENEFICIARIO);
-    get("/entidad/seguimiento", this::seguimiento, Role.BENEFICIARIO);
-    get("/entidad/seguimiento/posiciones", this::posiciones, Role.BENEFICIARIO);
-    get("/entidad/notificaciones", this::notificaciones, Role.BENEFICIARIO);
   }
 
   private void necesidades(Context ctx) {
@@ -130,30 +114,6 @@ public class EntidadVistasController implements WithSimplePersistenceUnit {
     }
     withTransaction(() -> entidad.eliminarNecesidad(id));
     ctx.redirect("/entidad/necesidades?ok=eliminada");
-  }
-
-  private void seguimiento(Context ctx) {
-    Usuario usuario = Vistas.usuario(ctx);
-    Map<String, Object> modelo = Vistas.modelo(usuario);
-    modelo.put("entregas", seguimiento.entregas(asignadas(usuario)));
-    modelo.put("posiciones", "/entidad/seguimiento/posiciones");
-    modelo.put("vistaEntidad", true);
-    ctx.render("seguimiento", modelo);
-  }
-
-  private void posiciones(Context ctx) {
-    Usuario usuario = Vistas.usuario(ctx);
-    ctx.json(seguimiento.entregas(asignadas(usuario)));
-  }
-
-  private void notificaciones(Context ctx) {
-    Usuario usuario = Vistas.usuario(ctx);
-    Vistas.bandeja(
-        ctx, usuario, usuario.getEntidadId().map(bandeja::deEntidad).orElse(List.of()), bandeja);
-  }
-
-  private List<Donacion> asignadas(Usuario usuario) {
-    return usuario.getEntidadId().map(donaciones::getDonacionesDeEntidad).orElse(List.of());
   }
 
   /** La entidad de la sesión. Una cuenta sin entidad vinculada no puede cargar necesidades. */

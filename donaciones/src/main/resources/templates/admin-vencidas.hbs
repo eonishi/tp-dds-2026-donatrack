@@ -9,7 +9,7 @@
             <p class="mb-0">Las vencidas aparecen primero. Al marcarlas, salen de las propuestas de asignación.</p>
         </div>
         {{#if vencidas}}
-        <form method="post" action="/admin/vencidas" class="m-0">
+        <form method="post" action="/vencidas" class="m-0">
             <button class="btn btn-danger rounded-pill px-4" type="submit">Marcar las {{vencidas}} vencidas</button>
         </form>
         {{/if}}
@@ -26,7 +26,7 @@
                     <td><ul class="small mb-0 ps-3">{{#each bienes}}<li>{{this}}</li>{{/each}}</ul></td>
                     <td class="small">{{#if vence}}{{vence}}{{#if vencida}} <span class="badge text-bg-danger">Vencida</span>{{/if}}{{else}}<span class="text-body-secondary">No perecedera</span>{{/if}}</td>
                     <td class="text-end">
-                        <form method="post" action="/admin/vencidas/{{id}}" class="m-0">
+                        <form method="post" action="/vencidas/{{id}}" class="m-0">
                             <button class="btn btn-sm {{#if vencida}}btn-danger{{else}}btn-outline-danger{{/if}} rounded-pill" type="submit">Marcar vencida</button>
                         </form>
                     </td>

@@ -193,16 +193,12 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
                     .build(),
                 java.net.http.HttpResponse.BodyHandlers.ofString());
         assertEquals(302, login.statusCode());
-        String prefix = account == 3 ? "/entidad" : "/donante";
         List<String> paths =
             new java.util.ArrayList<>(
                 List.of(
-                    "/dashboard",
-                    prefix + "/seguimiento",
-                    prefix + "/notificaciones",
-                    prefix + "/seguimiento/posiciones"));
+                    "/dashboard", "/seguimiento", "/notificaciones", "/seguimiento/posiciones"));
         paths.add(account == 3 ? "/entidad/necesidades" : "/donante/donaciones");
-        if (account == 3) paths.add("/entidad/recepciones");
+        if (account == 3) paths.add("/recepciones");
         for (String path : paths) {
           var response =
               client.send(

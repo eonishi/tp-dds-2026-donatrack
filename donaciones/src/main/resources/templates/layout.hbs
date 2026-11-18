@@ -32,28 +32,28 @@
                     <li class="nav-item"><a class="nav-link" href="/dashboard">Inicio</a></li>
                     {{#if usuario.esDonante}}
                     <li class="nav-item"><a class="nav-link" href="/donante/donaciones">Mis donaciones</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/donante/seguimiento">Seguimiento</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/donante/notificaciones">Avisos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/seguimiento">Seguimiento</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/notificaciones">Avisos</a></li>
                     {{/if}}
                     {{#if usuario.esEntidad}}
                     <li class="nav-item"><a class="nav-link" href="/entidad/necesidades">Necesidades</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/entidad/recepciones">Recibir donaciones</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/entidad/seguimiento">Seguimiento</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/entidad/notificaciones">Avisos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/recepciones">Recibir donaciones</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/seguimiento">Seguimiento</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/notificaciones">Avisos</a></li>
                     {{/if}}
                     {{#if usuario.esAdmin}}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Donaciones</a>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="/donaciones">Registrar y gestionar</a></li>
-                            <li><a class="dropdown-item" href="/admin/vencidas">Vencidas en depósito</a></li>
-                            <li><a class="dropdown-item" href="/admin/asignaciones">Asignar entidad</a></li>
+                            <li><a class="dropdown-item" href="/vencidas">Vencidas en depósito</a></li>
+                            <li><a class="dropdown-item" href="/asignaciones">Asignar entidad</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Logística</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/admin/camiones">Camiones</a></li>
+                            <li><a class="dropdown-item" href="/camiones">Camiones</a></li>
                             <li><a class="dropdown-item" href="/logistica">Rutas</a></li>
                         </ul>
                     </li>
@@ -61,7 +61,7 @@
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Donantes</a>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="/admin/donantes">Listar y registrar</a></li>
-                            <li><a class="dropdown-item" href="/admin/importar">Importar CSV</a></li>
+                            <li><a class="dropdown-item" href="/importaciones">Importar CSV</a></li>
                         </ul>
                     </li>
                     <li class="nav-item"><a class="nav-link" href="/admin/entidades">Entidades</a></li>

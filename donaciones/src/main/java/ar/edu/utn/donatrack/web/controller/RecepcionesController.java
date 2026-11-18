@@ -52,9 +52,9 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
   }
 
   public void routes() {
-    get("/entidad/recepciones", this::listar, Role.BENEFICIARIO);
-    post("/entidad/recepciones/{id}/confirmar", this::confirmar, Role.BENEFICIARIO);
-    post("/entidad/recepciones/{id}/reportar", this::reportar, Role.BENEFICIARIO);
+    get("/recepciones", this::listar, Role.BENEFICIARIO);
+    post("/recepciones/{id}/confirmacion", this::confirmar, Role.BENEFICIARIO);
+    post("/recepciones/{id}/falla", this::reportar, Role.BENEFICIARIO);
   }
 
   private void listar(Context ctx) {
@@ -88,7 +88,7 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
       return;
     }
     publicador.enviarPendientes();
-    ctx.redirect("/entidad/recepciones?ok=confirmada");
+    ctx.redirect("/recepciones?ok=confirmada");
   }
 
   private void reportar(Context ctx) {
@@ -111,7 +111,7 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
       return;
     }
     publicador.enviarPendientes();
-    ctx.redirect("/entidad/recepciones?ok=reportada");
+    ctx.redirect("/recepciones?ok=reportada");
   }
 
   private static void exigirEnCamino(Donacion donacion) {

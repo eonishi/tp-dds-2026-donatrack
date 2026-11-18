@@ -9,7 +9,6 @@ import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
 import ar.edu.utn.donatrack.donaciones.Donacion;
 import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.Context;
@@ -23,29 +22,18 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/** Vistas de la persona donante: sus donaciones, su seguimiento y sus avisos. */
+/** Vistas de la persona donante: sus donaciones. */
 public class DonanteVistasController {
   private final DonacionesRepository donaciones;
   private final SubcategoriasRepository subcategorias;
-  private final BandejaNotificacionesRepository bandeja;
-  private final Seguimiento seguimiento;
 
-  DonanteVistasController(
-      DonacionesRepository donaciones,
-      SubcategoriasRepository subcategorias,
-      BandejaNotificacionesRepository bandeja,
-      Seguimiento seguimiento) {
+  DonanteVistasController(DonacionesRepository donaciones, SubcategoriasRepository subcategorias) {
     this.donaciones = donaciones;
     this.subcategorias = subcategorias;
-    this.bandeja = bandeja;
-    this.seguimiento = seguimiento;
   }
 
   public void routes() {
     get("/donante/donaciones", this::misDonaciones, Role.DONANTE);
-    get("/donante/seguimiento", this::seguimiento, Role.DONANTE);
-    get("/donante/seguimiento/posiciones", this::posiciones, Role.DONANTE);
-    get("/donante/notificaciones", this::notificaciones, Role.DONANTE);
   }
 
   /** Mis donaciones, filtradas por estado y por categoría o subcategorías de lo que se donó. */
@@ -98,26 +86,6 @@ public class DonanteVistasController {
             .map(n -> Vistas.opcion(n, n, elegidas.contains(n)))
             .toList());
     ctx.render("donante-donaciones", modelo);
-  }
-
-  private void seguimiento(Context ctx) {
-    Usuario usuario = Vistas.usuario(ctx);
-    Map<String, Object> modelo = Vistas.modelo(usuario);
-    modelo.put("entregas", seguimiento.entregas(propias(usuario)));
-    modelo.put("posiciones", "/donante/seguimiento/posiciones");
-    modelo.put("vistaEntidad", false);
-    ctx.render("seguimiento", modelo);
-  }
-
-  private void posiciones(Context ctx) {
-    Usuario usuario = Vistas.usuario(ctx);
-    ctx.json(seguimiento.entregas(propias(usuario)));
-  }
-
-  private void notificaciones(Context ctx) {
-    Usuario usuario = Vistas.usuario(ctx);
-    Vistas.bandeja(
-        ctx, usuario, usuario.getDonanteId().map(bandeja::deDonante).orElse(List.of()), bandeja);
   }
 
   private List<Donacion> propias(Usuario usuario) {

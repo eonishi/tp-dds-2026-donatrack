@@ -81,17 +81,17 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
   }
 
   public void routes() {
-    get("/admin/vencidas", this::vencidas, Role.ADMIN);
-    post("/admin/vencidas", this::marcarTodasVencidas, Role.ADMIN);
-    post("/admin/vencidas/{id}", this::marcarVencida, Role.ADMIN);
-    get("/admin/asignaciones", this::asignaciones, Role.ADMIN);
-    post("/admin/asignaciones", this::generarPropuestas, Role.ADMIN);
-    post("/admin/asignaciones/{id}", this::asignar, Role.ADMIN);
-    get("/admin/camiones", this::camiones, Role.ADMIN);
-    post("/admin/camiones", this::guardarCamion, Role.ADMIN);
-    post("/admin/camiones/{patente}/eliminar", this::eliminarCamion, Role.ADMIN);
-    get("/admin/importar", this::importaciones, Role.ADMIN);
-    post("/admin/importar", this::importar, Role.ADMIN);
+    get("/vencidas", this::vencidas, Role.ADMIN);
+    post("/vencidas", this::marcarTodasVencidas, Role.ADMIN);
+    post("/vencidas/{id}", this::marcarVencida, Role.ADMIN);
+    get("/asignaciones", this::asignaciones, Role.ADMIN);
+    post("/asignaciones", this::generarPropuestas, Role.ADMIN);
+    post("/asignaciones/{id}", this::asignar, Role.ADMIN);
+    get("/camiones", this::camiones, Role.ADMIN);
+    post("/camiones", this::guardarCamion, Role.ADMIN);
+    post("/camiones/{patente}/eliminar", this::eliminarCamion, Role.ADMIN);
+    get("/importaciones", this::importaciones, Role.ADMIN);
+    post("/importaciones", this::importar, Role.ADMIN);
   }
 
   // --- Donaciones vencidas en depósito (#57) ---
@@ -117,7 +117,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
   private void marcarVencida(Context ctx) {
     Vistas.usuario(ctx);
     vencer(List.of(donacion(ctx)));
-    ctx.redirect("/admin/vencidas?ok=vencida");
+    ctx.redirect("/vencidas?ok=vencida");
   }
 
   private void marcarTodasVencidas(Context ctx) {
@@ -127,7 +127,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
         donaciones.getDonacionesEnEstado(EstadoDonacion.EN_DEPOSITO).stream()
             .filter(d -> new DepositoVista(d, hoy).isVencida())
             .toList());
-    ctx.redirect("/admin/vencidas?ok=vencidas");
+    ctx.redirect("/vencidas?ok=vencidas");
   }
 
   private void vencer(List<Donacion> vencidas) {
@@ -159,7 +159,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
   private void generarPropuestas(Context ctx) {
     Vistas.usuario(ctx);
     withTransaction(() -> matchmaking.ejecutarMatchmakingTotal(LocalDate.now(clock)));
-    ctx.redirect("/admin/asignaciones?ok=propuestas");
+    ctx.redirect("/asignaciones?ok=propuestas");
   }
 
   private void asignar(Context ctx) {
@@ -188,7 +188,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
       return;
     }
     publicador.enviarPendientes();
-    ctx.redirect("/admin/asignaciones?ok=asignada");
+    ctx.redirect("/asignaciones?ok=asignada");
   }
 
   private List<PropuestaVista> propuestasVista(UUID conError, String error) {
@@ -238,7 +238,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
       renderCamiones(ctx, modelo);
       return;
     }
-    ctx.redirect("/admin/camiones?ok=camion");
+    ctx.redirect("/camiones?ok=camion");
   }
 
   private void eliminarCamion(Context ctx) {
@@ -252,7 +252,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
       renderCamiones(ctx, modelo);
       return;
     }
-    ctx.redirect("/admin/camiones?ok=eliminado");
+    ctx.redirect("/camiones?ok=eliminado");
   }
 
   private void renderCamiones(Context ctx, Map<String, Object> modelo) {
@@ -305,7 +305,7 @@ public class AdminVistasController implements WithSimplePersistenceUnit {
       throw new UncheckedIOException(e);
     }
     importador.iniciar(archivo.filename(), temporal);
-    ctx.redirect("/admin/importar");
+    ctx.redirect("/importaciones");
   }
 
   // --- Comunes ---

@@ -47,15 +47,14 @@ class VistasAdminHttpTest {
     UUID otraVieja = escenario.crearDonacion(donante, "Yogur", "2020-02-01");
     UUID fresca = escenario.crearDonacion(donante, "Arroz", "2099-01-01");
 
-    String pagina = escenario.get("/admin/vencidas", admin).body();
+    String pagina = escenario.get("/vencidas", admin).body();
     assertTrue(pagina.indexOf("Leche") < pagina.indexOf("Arroz"), "las vencidas van primero");
     assertTrue(pagina.contains("Marcar las 2 vencidas"));
 
-    assertEquals(
-        302, escenario.formulario("/admin/vencidas/" + vieja, Map.of(), admin).statusCode());
+    assertEquals(302, escenario.formulario("/vencidas/" + vieja, Map.of(), admin).statusCode());
     assertEquals("VENCIDA", escenario.estado(vieja));
 
-    assertEquals(302, escenario.formulario("/admin/vencidas", Map.of(), admin).statusCode());
+    assertEquals(302, escenario.formulario("/vencidas", Map.of(), admin).statusCode());
     assertEquals("VENCIDA", escenario.estado(otraVieja));
     assertEquals("EN_DEPOSITO", escenario.estado(fresca), "las que no vencieron no se tocan");
   }
@@ -68,15 +67,15 @@ class VistasAdminHttpTest {
     long ajena = escenario.crearEntidad("Sin necesidades");
     UUID donacion = escenario.crearDonacion(donante, "Arroz");
 
-    assertTrue(escenario.get("/admin/asignaciones", admin).body().contains("1 sin propuesta"));
-    assertEquals(302, escenario.formulario("/admin/asignaciones", Map.of(), admin).statusCode());
-    String propuestas = escenario.get("/admin/asignaciones", admin).body();
+    assertTrue(escenario.get("/asignaciones", admin).body().contains("1 sin propuesta"));
+    assertEquals(302, escenario.formulario("/asignaciones", Map.of(), admin).statusCode());
+    String propuestas = escenario.get("/asignaciones", admin).body();
     assertTrue(propuestas.contains("Comedor Los Pibes"));
     assertTrue(propuestas.contains("value=\"" + comedor + "\" checked"));
 
     HttpResponse<String> fuera =
         escenario.formulario(
-            "/admin/asignaciones/" + donacion, Map.of("entidad", String.valueOf(ajena)), admin);
+            "/asignaciones/" + donacion, Map.of("entidad", String.valueOf(ajena)), admin);
     assertEquals(400, fuera.statusCode());
     assertTrue(fuera.body().contains("no está entre las propuestas"));
 
@@ -84,9 +83,7 @@ class VistasAdminHttpTest {
         302,
         escenario
             .formulario(
-                "/admin/asignaciones/" + donacion,
-                Map.of("entidad", String.valueOf(comedor)),
-                admin)
+                "/asignaciones/" + donacion, Map.of("entidad", String.valueOf(comedor)), admin)
             .statusCode());
     assertEquals("ASIGNACION_REALIZADA", escenario.estado(donacion));
   }
@@ -95,18 +92,18 @@ class VistasAdminHttpTest {
   void losCamionesSeAdministranEnLogisticaConLaSesionDeLaAdministracion() throws Exception {
     Map<String, String> camion =
         Map.of("patente", "ab123cd", "volumen", "30", "altura", "2.5", "capacidad", "3500");
-    assertEquals(302, escenario.formulario("/admin/camiones", camion, admin).statusCode());
+    assertEquals(302, escenario.formulario("/camiones", camion, admin).statusCode());
     assertEquals(3500, flota.flota().get("AB123CD").getCapacidadCargaKg());
     assertTrue(flota.sesiones().contains(admin.substring("access_token=".length())));
-    assertTrue(escenario.get("/admin/camiones", admin).body().contains("AB123CD"));
+    assertTrue(escenario.get("/camiones", admin).body().contains("AB123CD"));
 
-    HttpResponse<String> repetido = escenario.formulario("/admin/camiones", camion, admin);
+    HttpResponse<String> repetido = escenario.formulario("/camiones", camion, admin);
     assertEquals(400, repetido.statusCode());
     assertTrue(repetido.body().contains("Ya existe un camión"));
 
     HttpResponse<String> mala =
         escenario.formulario(
-            "/admin/camiones",
+            "/camiones",
             Map.of("patente", "X", "volumen", "1", "altura", "1", "capacidad", "1"),
             admin);
     assertEquals(400, mala.statusCode());
@@ -123,12 +120,11 @@ class VistasAdminHttpTest {
             "2.5",
             "capacidad",
             "4000");
-    assertEquals(302, escenario.formulario("/admin/camiones", edicion, admin).statusCode());
+    assertEquals(302, escenario.formulario("/camiones", edicion, admin).statusCode());
     assertEquals(4000, flota.flota().get("AB123CD").getCapacidadCargaKg());
 
     assertEquals(
-        302,
-        escenario.formulario("/admin/camiones/AB123CD/eliminar", Map.of(), admin).statusCode());
+        302, escenario.formulario("/camiones/AB123CD/eliminar", Map.of(), admin).statusCode());
     assertTrue(flota.flota().isEmpty());
   }
 
@@ -143,7 +139,7 @@ class VistasAdminHttpTest {
 
     HttpResponse<String> subida =
         escenario.subir(
-            "/admin/importar",
+            "/importaciones",
             List.of(
                 new Archivo(
                     "archivo", "donantes.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))),
@@ -224,13 +220,13 @@ class VistasAdminHttpTest {
   @Test
   void soloLaAdministracionImporta() throws Exception {
     String donante = escenario.login("donante@donatrack.local", "donante123");
-    assertEquals(403, escenario.get("/admin/importar", donante).statusCode());
-    assertFalse(escenario.get("/admin/importar", admin).body().contains("Importando"));
+    assertEquals(403, escenario.get("/importaciones", donante).statusCode());
+    assertFalse(escenario.get("/importaciones", admin).body().contains("Importando"));
   }
 
   private String esperarImportacion() throws Exception {
     for (int intento = 0; intento < 50; intento++) {
-      String pagina = escenario.get("/admin/importar", admin).body();
+      String pagina = escenario.get("/importaciones", admin).body();
       if (!pagina.contains("Importando…")) {
         return pagina;
       }

@@ -38,9 +38,10 @@ class ControlDeAccesoHttpTest implements WithSimplePersistenceUnit {
     for (String ruta :
         new String[] {
           "/donante/donaciones",
-          "/donante/seguimiento",
+          "/seguimiento",
+          "/notificaciones",
           "/entidad/necesidades",
-          "/entidad/recepciones"
+          "/recepciones"
         }) {
       assertEquals(403, escenario.get(ruta, admin).statusCode(), ruta);
     }
