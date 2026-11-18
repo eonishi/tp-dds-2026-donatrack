@@ -6,7 +6,6 @@ import static io.javalin.apibuilder.ApiBuilder.post;
 import ar.edu.utn.donatrack.donaciones.Donacion;
 import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.fotos.FotosRecepcion;
-import ar.edu.utn.donatrack.fotos.FotosRecepcion.FotoSubida;
 import ar.edu.utn.donatrack.notificaciones.PublicadorDiferido;
 import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
 import ar.edu.utn.donatrack.security.Role;
@@ -14,11 +13,7 @@ import ar.edu.utn.donatrack.security.Usuario;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
-import io.javalin.http.UploadedFile;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -72,7 +67,7 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
     PublicadorDiferido publicador = notificaciones.publicadorDiferido();
     try {
       exigirEnCamino(donacion);
-      List<String> urls = fotos.guardar(donacion.getId(), fotosSubidas(ctx));
+      List<String> urls = fotos.guardar(donacion.getId(), FotosDelFormulario.de(ctx));
       withTransaction(
           () -> {
             urls.forEach(donacion::agregarFoto);
@@ -133,24 +128,6 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
         .findById(id)
         .filter(d -> d.estaAsignadaA(entidadId))
         .orElseThrow(NotFoundResponse::new);
-  }
-
-  private static List<FotoSubida> fotosSubidas(Context ctx) {
-    List<FotoSubida> subidas = new ArrayList<>();
-    for (UploadedFile archivo : ctx.uploadedFiles("fotos")) {
-      if (archivo.size() == 0) {
-        continue;
-      }
-      if (archivo.size() > FotosRecepcion.TAMANIO_MAXIMO) {
-        throw new IllegalArgumentException("La foto " + archivo.filename() + " pesa más de 5 MB.");
-      }
-      try (InputStream contenido = archivo.content()) {
-        subidas.add(new FotoSubida(archivo.filename(), contenido.readAllBytes()));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    }
-    return subidas;
   }
 
   private void conError(Context ctx, Usuario usuario, Donacion donacion, String mensaje) {

@@ -10,6 +10,7 @@ import ar.edu.utn.donatrack.api.controller.UsuarioController;
 import ar.edu.utn.donatrack.api.error.ApiExceptionHandler;
 import ar.edu.utn.donatrack.beneficiarios.BeneficiariosRepository;
 import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
+import ar.edu.utn.donatrack.donaciones.AdministracionDonaciones;
 import ar.edu.utn.donatrack.donaciones.CargaDonacion;
 import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.donantes.DonantesRepository;
@@ -98,6 +99,8 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
     BeneficiariosRepository entidades = new BeneficiariosRepository();
     SubcategoriasRepository subcategorias = new SubcategoriasRepository();
     PropuestaRepository propuestas = new PropuestaRepositoryImpl();
+    AdministracionDonaciones administracionDonaciones =
+        new AdministracionDonaciones(donaciones, propuestas, notificaciones);
 
     DonanteController donanteController =
         new DonanteController(donantes, donaciones, notificaciones);
@@ -109,7 +112,7 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
             donantes,
             propuestas,
             new CargaDonacion(donaciones),
-            notificaciones,
+            administracionDonaciones,
             subcategorias,
             posicionesCamiones);
     SubcategoriasController subcategoriasController = new SubcategoriasController(subcategorias);
@@ -130,8 +133,9 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
     RegistroController registroController =
         new RegistroController(authService, donantes, entidades, notificaciones);
     AlmacenFotos almacenFotos = AlmacenFotosDesdeEntorno.crear();
+    FotosRecepcion fotos = new FotosRecepcion(almacenFotos);
     RecepcionesController recepciones =
-        new RecepcionesController(donaciones, new FotosRecepcion(almacenFotos), notificaciones);
+        new RecepcionesController(donaciones, fotos, notificaciones);
     ImportadorDonantes importador = new ImportadorDonantes(authService, clock);
     VistasPorRol vistasPorRol =
         new VistasPorRol(
@@ -141,6 +145,8 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
             propuestas,
             matchmakingDomain,
             notificaciones,
+            administracionDonaciones,
+            fotos,
             new BandejaNotificacionesRepository(clock),
             posicionesCamiones,
             externos.flota(),

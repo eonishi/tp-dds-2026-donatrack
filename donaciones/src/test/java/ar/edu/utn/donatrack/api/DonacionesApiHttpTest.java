@@ -571,6 +571,44 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
         json(request("GET", "/api/v1/donaciones/" + donacionId, null)).get("estado").asText());
   }
 
+  // Regresión: el cambio de estado lo comparten la API y la vista de la administración.
+  @Test
+  void patchConUnaTransicionQueElDominioRechazaRespondeConflictoSinCambiarElEstado()
+      throws Exception {
+    UUID donacionId = crearDonacion(crearDonante(), "Arroz");
+
+    HttpResponse<String> respuesta =
+        request(
+            "PATCH", "/api/v1/donaciones/" + donacionId + "/estado", "{\"estado\":\"ENTREGADA\"}");
+
+    assertEquals(409, respuesta.statusCode(), respuesta.body());
+    assertEquals("INVALID_STATE", json(respuesta).get("code").asText());
+    assertEquals(
+        "No se puede confirmar la entrega en estado EN_DEPOSITO",
+        json(respuesta).get("message").asText());
+    assertEquals(
+        "EN_DEPOSITO",
+        json(request("GET", "/api/v1/donaciones/" + donacionId, null)).get("estado").asText());
+  }
+
+  @Test
+  void transicionMasivaAAsignacionRealizadaRespondeEstadoNoPermitido() throws Exception {
+    UUID donacionId = crearDonacion(crearDonante(), "Arroz");
+
+    HttpResponse<String> respuesta =
+        request(
+            "PATCH",
+            "/api/v1/donaciones/estado",
+            "[{\"idDonacion\":\"" + donacionId + "\",\"nuevoEstado\":\"ASIGNACION_REALIZADA\"}]");
+
+    assertEquals(400, respuesta.statusCode(), respuesta.body());
+    assertEquals("BAD_REQUEST", json(respuesta).get("code").asText());
+    assertEquals("Estado no permitido.", json(respuesta).get("message").asText());
+    assertEquals(
+        "EN_DEPOSITO",
+        json(request("GET", "/api/v1/donaciones/" + donacionId, null)).get("estado").asText());
+  }
+
   @Test
   void cargaUnaDonacionLaSegmentaYDevuelveLasDonacionesCreadas() throws Exception {
     UUID donanteId = crearDonante();

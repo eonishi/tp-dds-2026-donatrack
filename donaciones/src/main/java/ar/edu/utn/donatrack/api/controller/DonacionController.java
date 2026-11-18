@@ -22,15 +22,14 @@ import ar.edu.utn.donatrack.bienes.Bien;
 import ar.edu.utn.donatrack.bienes.EstadoUso;
 import ar.edu.utn.donatrack.bienes.SubCategoria;
 import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
+import ar.edu.utn.donatrack.donaciones.AdministracionDonaciones;
+import ar.edu.utn.donatrack.donaciones.AdministracionDonaciones.Transicion;
 import ar.edu.utn.donatrack.donaciones.CargaDonacion;
 import ar.edu.utn.donatrack.donaciones.Donacion;
 import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
 import ar.edu.utn.donatrack.donantes.Donante;
 import ar.edu.utn.donatrack.donantes.DonantesRepository;
-import ar.edu.utn.donatrack.notificaciones.PublicadorDeEventos;
-import ar.edu.utn.donatrack.notificaciones.PublicadorDiferido;
-import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
 import ar.edu.utn.donatrack.propuestas.PropuestaRepository;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.ServicioInterno;
@@ -41,6 +40,7 @@ import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.http.Context;
 import io.javalin.security.RouteRole;
 import jakarta.validation.constraints.NotNull;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,7 +52,7 @@ public final class DonacionController implements WithSimplePersistenceUnit {
   private final DonantesRepository donantes;
   private final PropuestaRepository propuestas;
   private final CargaDonacion cargaDonacion;
-  private final ServicioNotificaciones notificaciones;
+  private final AdministracionDonaciones administracion;
   private final SubcategoriasRepository subcategorias;
   private final PosicionesCamiones posicionesCamiones;
 
@@ -66,7 +66,7 @@ public final class DonacionController implements WithSimplePersistenceUnit {
       DonantesRepository donantes,
       PropuestaRepository propuestas,
       CargaDonacion cargaDonacion,
-      ServicioNotificaciones notificaciones,
+      AdministracionDonaciones administracion,
       SubcategoriasRepository subcategorias,
       PosicionesCamiones posicionesCamiones) {
     this.posicionesCamiones = posicionesCamiones;
@@ -74,7 +74,7 @@ public final class DonacionController implements WithSimplePersistenceUnit {
     this.donantes = donantes;
     this.propuestas = propuestas;
     this.cargaDonacion = cargaDonacion;
-    this.notificaciones = notificaciones;
+    this.administracion = administracion;
     this.subcategorias = subcategorias;
   }
 
@@ -208,11 +208,7 @@ public final class DonacionController implements WithSimplePersistenceUnit {
     if (!donacion.esModificable()) {
       throw ApiException.conflict("Sólo se puede eliminar una donación en depósito.");
     }
-    withTransaction(
-        () -> {
-          propuestas.remove(donacion);
-          donaciones.deleteById(donacion.getId());
-        });
+    administracion.eliminar(donacion);
     ctx.status(204);
   }
 
@@ -226,15 +222,10 @@ public final class DonacionController implements WithSimplePersistenceUnit {
       throw new ApiException(
           403, "FORBIDDEN", "Sólo puede confirmar o rechazar la recepción de sus donaciones.");
     }
-    PublicadorDiferido publicador = notificaciones.publicadorDiferido();
-
-    withTransaction(
-        () -> {
-          cambiarEstado(donacion, request, publicador);
-          donaciones.save(donacion);
-        });
-
-    publicador.enviarPendientes();
+    cambiarEstado(
+        List.of(
+            new Transicion(
+                donacion, request.estado(), request.idCamion(), request.justificacion())));
     ctx.json(donacion(donacion));
   }
 
@@ -297,19 +288,13 @@ public final class DonacionController implements WithSimplePersistenceUnit {
         .toList();
   }
 
-  private void cambiarEstado(
-      Donacion donacion, TransicionEstadoRequest request, PublicadorDeEventos publicador) {
-    switch (request.estado()) {
-      case LISTA_PARA_ENTREGAR -> donacion.planificarRuta();
-      case EN_TRASLADO -> donacion.iniciarTraslado(request.idCamion(), publicador);
-      case ENTREGADA -> donacion.confirmarEntrega(publicador);
-      case ENTREGA_FALLIDA -> donacion.reportarFalla(request.justificacion(), publicador);
-      case VENCIDA -> {
-        donacion.marcarVencida();
-        propuestas.remove(donacion);
-      }
-      case EN_DEPOSITO -> donacion.retornarAlDeposito();
-      default -> throw ApiException.badRequest("Estado no permitido.");
+  // El cambio de estado lo comparte con la vista de la administración (AdministracionDonaciones);
+  // acá solo se traduce el destino que no se alcanza por cambio de estado al error de la API.
+  private void cambiarEstado(List<Transicion> transiciones) {
+    try {
+      administracion.transicionar(transiciones);
+    } catch (AdministracionDonaciones.EstadoNoPermitido e) {
+      throw ApiException.badRequest(e.getMessage());
     }
   }
 
@@ -326,25 +311,15 @@ public final class DonacionController implements WithSimplePersistenceUnit {
     }
     TransicionMasivaRequest[] requests = ctx.bodyAsClass(TransicionMasivaRequest[].class);
 
+    List<Transicion> transiciones = new ArrayList<>();
     for (TransicionMasivaRequest req : requests) {
       DtoValidator.validate(req);
-      buscar(req.idDonacion());
+      transiciones.add(
+          new Transicion(
+              buscar(req.idDonacion()), req.nuevoEstado(), req.idCamion(), req.justificacion()));
     }
 
-    PublicadorDiferido publicador = notificaciones.publicadorDiferido();
-    withTransaction(
-        () -> {
-          for (TransicionMasivaRequest req : requests) {
-            Donacion donacion = buscar(req.idDonacion());
-            cambiarEstado(
-                donacion,
-                new TransicionEstadoRequest(req.nuevoEstado(), req.justificacion(), req.idCamion()),
-                publicador);
-            donaciones.save(donacion);
-          }
-        });
-
-    publicador.enviarPendientes();
+    cambiarEstado(transiciones);
     ctx.status(200);
   }
 }

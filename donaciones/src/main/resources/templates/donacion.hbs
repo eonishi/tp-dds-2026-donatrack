@@ -16,6 +16,7 @@
         </div>
         {{#if actualizada}}<p class="text-body-secondary mt-2 mb-0">Último cambio: {{actualizada}}</p>{{/if}}
     </div>
+    {{#if ../error}}<div class="alert alert-danger" role="alert">{{../error}}</div>{{/if}}
 
     <div class="row g-4">
         <div class="col-lg-6">
@@ -56,6 +57,55 @@
     </article>
     {{/if}}
     {{/with}}
+
+    {{#if acciones}}
+    {{#with acciones}}
+    <div class="row g-4 mt-0">
+        <div class="col-lg-6">
+            <form method="post" action="/donaciones/{{../donacion.id}}/estado" class="tarjeta p-4 h-100">
+                <h2 class="h5 mb-3">Cambiar el estado</h2>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="estado">Nuevo estado</label>
+                    <select class="form-select" id="estado" name="estado" required>
+                        <option value="">Elegí el nuevo estado</option>
+                        {{#each destinos}}
+                        <option value="{{valor}}"{{#if elegida}} selected{{/if}}>{{texto}}</option>
+                        {{/each}}
+                    </select>
+                    {{#unless destinos}}<div class="form-text">Desde este estado no hay más cambios.</div>{{/unless}}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="camion">Patente del camión</label>
+                    <input class="form-control" id="camion" name="camion" maxlength="20" value="{{camion}}">
+                    <div class="form-text">Obligatoria para pasar a En camino.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="justificacion">Justificación</label>
+                    <textarea class="form-control" id="justificacion" name="justificacion" rows="2" maxlength="500">{{justificacion}}</textarea>
+                    <div class="form-text">Obligatoria para registrar una entrega fallida.</div>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4" type="submit"{{#unless destinos}} disabled{{/unless}}>Cambiar estado</button>
+            </form>
+        </div>
+        <div class="col-lg-6 d-flex flex-column gap-4">
+            <form method="post" action="/donaciones/{{../donacion.id}}/fotos" enctype="multipart/form-data" class="tarjeta p-4">
+                <h2 class="h5 mb-3">Agregar fotos</h2>
+                <label class="form-label small fw-semibold" for="fotos">Fotos de la donación</label>
+                <input class="form-control mb-1" type="file" id="fotos" name="fotos" accept="image/jpeg,image/png,image/webp" multiple required>
+                <div class="form-text mb-3">JPG, PNG o WebP. Hasta {{maximoFotos}} fotos de 5 MB cada una.</div>
+                <button class="btn btn-outline-primary rounded-pill px-4" type="submit">Subir fotos</button>
+            </form>
+            {{#if eliminable}}
+            <form method="post" action="/donaciones/{{../donacion.id}}/eliminar" class="tarjeta p-4">
+                <h2 class="h5">Eliminar</h2>
+                <p class="small">Solo mientras está en depósito. También se descartan sus propuestas de asignación.</p>
+                <button class="btn btn-outline-danger rounded-pill px-4" type="submit">Eliminar donación</button>
+            </form>
+            {{/if}}
+        </div>
+    </div>
+    {{/with}}
+    {{/if}}
 
     {{#if posiciones}}
     <article class="tarjeta p-4 mt-4">

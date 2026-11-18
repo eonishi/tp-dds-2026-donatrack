@@ -37,6 +37,14 @@ interface AlcanceDonaciones {
    */
   String vista();
 
+  /**
+   * Si puede cambiar el estado, cargar fotos y eliminar (solo la administración). Decide qué
+   * formularios se muestran; las acciones lo vuelven a exigir en el servidor.
+   */
+  default boolean administra() {
+    return false;
+  }
+
   /** Arma el alcance de cada rol. Un rol sin alcance recibe 403. */
   final class PorRol {
     private final DonacionesRepository donaciones;
@@ -154,6 +162,11 @@ interface AlcanceDonaciones {
       @Override
       public String vista() {
         return "admin";
+      }
+
+      @Override
+      public boolean administra() {
+        return true;
       }
     }
   }

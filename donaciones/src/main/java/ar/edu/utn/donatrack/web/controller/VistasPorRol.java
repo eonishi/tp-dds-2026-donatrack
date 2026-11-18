@@ -2,8 +2,10 @@ package ar.edu.utn.donatrack.web.controller;
 
 import ar.edu.utn.donatrack.beneficiarios.BeneficiariosRepository;
 import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
+import ar.edu.utn.donatrack.donaciones.AdministracionDonaciones;
 import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.flota.FlotaLogistica;
+import ar.edu.utn.donatrack.fotos.FotosRecepcion;
 import ar.edu.utn.donatrack.importacion.ImportadorDonantes;
 import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
@@ -28,6 +30,8 @@ public final class VistasPorRol {
       PropuestaRepository propuestas,
       ServicioMatchmakingDonaciones matchmaking,
       ServicioNotificaciones notificaciones,
+      AdministracionDonaciones administracionDonaciones,
+      FotosRecepcion fotos,
       BandejaNotificacionesRepository bandeja,
       PosicionesCamiones posiciones,
       FlotaLogistica flota,
@@ -38,7 +42,11 @@ public final class VistasPorRol {
         new CuentaVistasController(new Alcance.PorRol(donaciones, bandeja), bandeja, seguimiento);
     this.donacionesVistas =
         new DonacionesVistasController(
-            new AlcanceDonaciones.PorRol(donaciones), subcategorias, seguimiento);
+            new AlcanceDonaciones.PorRol(donaciones),
+            subcategorias,
+            seguimiento,
+            administracionDonaciones,
+            fotos);
     this.necesidades = new NecesidadesVistasController(entidades, subcategorias);
     this.catalogo = new CatalogoVistasController(subcategorias);
     this.logistica = new LogisticaVistasController(flota);
