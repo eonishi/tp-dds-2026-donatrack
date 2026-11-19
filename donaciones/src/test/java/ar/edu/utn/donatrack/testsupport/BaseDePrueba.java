@@ -1,13 +1,13 @@
 package ar.edu.utn.donatrack.testsupport;
 
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
-import ar.edu.utn.donatrack.beneficiarios.Necesidad;
-import ar.edu.utn.donatrack.bienes.Bien;
-import ar.edu.utn.donatrack.bienes.SubCategoria;
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donantes.Donante;
-import ar.edu.utn.donatrack.notificaciones.AvisoBandeja;
-import ar.edu.utn.donatrack.propuestas.PropuestaDeAsignacion;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.beneficiarios.Necesidad;
+import ar.edu.utn.donatrack.domain.bienes.Bien;
+import ar.edu.utn.donatrack.domain.bienes.SubCategoria;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donantes.Donante;
+import ar.edu.utn.donatrack.domain.notificaciones.AvisoBandeja;
+import ar.edu.utn.donatrack.domain.propuestas.PropuestaDeAsignacion;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import java.util.List;

@@ -1,7 +1,7 @@
 package ar.edu.utn.donatrack.api.error;
 
-import ar.edu.utn.donatrack.donantes.DocumentoEnUso;
-import ar.edu.utn.donatrack.donantes.DonantesRepository;
+import ar.edu.utn.donatrack.domain.donantes.DocumentoEnUso;
+import ar.edu.utn.donatrack.domain.donantes.DonantesRepository;
 import ar.edu.utn.donatrack.web.PaginasDeError;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;

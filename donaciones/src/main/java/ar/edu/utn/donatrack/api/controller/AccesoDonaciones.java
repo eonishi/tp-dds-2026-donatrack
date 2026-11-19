@@ -1,6 +1,6 @@
 package ar.edu.utn.donatrack.api.controller;
 
-import ar.edu.utn.donatrack.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;

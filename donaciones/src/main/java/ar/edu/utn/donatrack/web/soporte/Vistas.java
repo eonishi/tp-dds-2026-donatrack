@@ -1,7 +1,7 @@
 package ar.edu.utn.donatrack.web.soporte;
 
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.Context;

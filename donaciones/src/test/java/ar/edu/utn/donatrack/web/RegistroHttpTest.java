@@ -6,15 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ar.edu.utn.donatrack.app.DonaTrackServidor;
 import ar.edu.utn.donatrack.app.ServiciosExternos;
-import ar.edu.utn.donatrack.donantes.Canal;
-import ar.edu.utn.donatrack.donantes.PersonaHumana;
-import ar.edu.utn.donatrack.donantes.PersonajeJuridica;
-import ar.edu.utn.donatrack.donantes.TipoDocumento;
-import ar.edu.utn.donatrack.donantes.TipoOrganizacion;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
-import ar.edu.utn.donatrack.notificaciones.NotificadorPorCanal;
-import ar.edu.utn.donatrack.notificaciones.ResultadoEnvio;
-import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
+import ar.edu.utn.donatrack.domain.donantes.Canal;
+import ar.edu.utn.donatrack.domain.donantes.PersonaHumana;
+import ar.edu.utn.donatrack.domain.donantes.PersonajeJuridica;
+import ar.edu.utn.donatrack.domain.donantes.TipoDocumento;
+import ar.edu.utn.donatrack.domain.donantes.TipoOrganizacion;
+import ar.edu.utn.donatrack.domain.notificaciones.BandejaNotificacionesRepository;
+import ar.edu.utn.donatrack.domain.notificaciones.NotificadorPorCanal;
+import ar.edu.utn.donatrack.domain.notificaciones.ResultadoEnvio;
+import ar.edu.utn.donatrack.domain.notificaciones.ServicioNotificaciones;
 import ar.edu.utn.donatrack.security.Usuario;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.BaseDePrueba;
@@ -157,7 +157,7 @@ class RegistroHttpTest implements WithSimplePersistenceUnit {
       entityManager().clear();
       PersonaHumana human =
           (PersonaHumana)
-              new ar.edu.utn.donatrack.donantes.DonantesRepository()
+              new ar.edu.utn.donatrack.domain.donantes.DonantesRepository()
                   .getDonantes().stream()
                       .filter(d -> d.extraerEmail().orElse("").equals(email))
                       .findFirst()
@@ -184,7 +184,7 @@ class RegistroHttpTest implements WithSimplePersistenceUnit {
       entityManager().clear();
       PersonajeJuridica legal =
           (PersonajeJuridica)
-              new ar.edu.utn.donatrack.donantes.DonantesRepository()
+              new ar.edu.utn.donatrack.domain.donantes.DonantesRepository()
                   .getDonantes().stream()
                       .filter(d -> d.extraerEmail().orElse("").equals(fields.get("correo")))
                       .findFirst()

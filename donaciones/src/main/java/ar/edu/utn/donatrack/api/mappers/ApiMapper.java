@@ -10,17 +10,17 @@ import ar.edu.utn.donatrack.api.dto.EntidadDtos.EntidadResponse;
 import ar.edu.utn.donatrack.api.dto.MatchmakingDtos.CandidatoResponse;
 import ar.edu.utn.donatrack.api.dto.MatchmakingDtos.PropuestaResponse;
 import ar.edu.utn.donatrack.api.dto.NecesidadDtos.NecesidadResponse;
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
-import ar.edu.utn.donatrack.beneficiarios.Necesidad;
-import ar.edu.utn.donatrack.beneficiarios.NecesidadRecurrente;
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.HistorialEstado;
-import ar.edu.utn.donatrack.donantes.Donante;
-import ar.edu.utn.donatrack.donantes.MedioDeContacto;
-import ar.edu.utn.donatrack.donantes.PersonaHumana;
-import ar.edu.utn.donatrack.donantes.PersonajeJuridica;
-import ar.edu.utn.donatrack.donantes.TipoPersona;
-import ar.edu.utn.donatrack.propuestas.PropuestaDeAsignacion;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.beneficiarios.Necesidad;
+import ar.edu.utn.donatrack.domain.beneficiarios.NecesidadRecurrente;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donaciones.HistorialEstado;
+import ar.edu.utn.donatrack.domain.donantes.Donante;
+import ar.edu.utn.donatrack.domain.donantes.MedioDeContacto;
+import ar.edu.utn.donatrack.domain.donantes.PersonaHumana;
+import ar.edu.utn.donatrack.domain.donantes.PersonajeJuridica;
+import ar.edu.utn.donatrack.domain.donantes.TipoPersona;
+import ar.edu.utn.donatrack.domain.propuestas.PropuestaDeAsignacion;
 import java.util.List;
 
 public final class ApiMapper {

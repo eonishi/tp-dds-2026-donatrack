@@ -1,8 +1,8 @@
 package ar.edu.utn.donatrack.api.dto;
 
-import ar.edu.utn.donatrack.beneficiarios.TipoPeriodo;
-import ar.edu.utn.donatrack.bienes.Categoria;
-import ar.edu.utn.donatrack.bienes.UnidadMedida;
+import ar.edu.utn.donatrack.domain.beneficiarios.TipoPeriodo;
+import ar.edu.utn.donatrack.domain.bienes.Categoria;
+import ar.edu.utn.donatrack.domain.bienes.UnidadMedida;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

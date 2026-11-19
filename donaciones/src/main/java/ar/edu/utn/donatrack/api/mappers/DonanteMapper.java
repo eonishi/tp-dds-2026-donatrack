@@ -2,13 +2,13 @@ package ar.edu.utn.donatrack.api.mappers;
 
 import ar.edu.utn.donatrack.api.dto.DonanteDtos.DonanteRequest;
 import ar.edu.utn.donatrack.api.dto.DonanteDtos.MedioContactoRequest;
-import ar.edu.utn.donatrack.donantes.Canal;
-import ar.edu.utn.donatrack.donantes.Donante;
-import ar.edu.utn.donatrack.donantes.MedioDeContacto;
-import ar.edu.utn.donatrack.donantes.PersonaHumana;
-import ar.edu.utn.donatrack.donantes.PersonajeJuridica;
-import ar.edu.utn.donatrack.donantes.Representante;
-import ar.edu.utn.donatrack.donantes.TipoPersona;
+import ar.edu.utn.donatrack.domain.donantes.Canal;
+import ar.edu.utn.donatrack.domain.donantes.Donante;
+import ar.edu.utn.donatrack.domain.donantes.MedioDeContacto;
+import ar.edu.utn.donatrack.domain.donantes.PersonaHumana;
+import ar.edu.utn.donatrack.domain.donantes.PersonajeJuridica;
+import ar.edu.utn.donatrack.domain.donantes.Representante;
+import ar.edu.utn.donatrack.domain.donantes.TipoPersona;
 import java.util.List;
 import java.util.Locale;
 

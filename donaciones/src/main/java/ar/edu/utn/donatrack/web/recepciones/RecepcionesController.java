@@ -3,11 +3,11 @@ package ar.edu.utn.donatrack.web.recepciones;
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.post;
 
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
-import ar.edu.utn.donatrack.fotos.FotosRecepcion;
-import ar.edu.utn.donatrack.notificaciones.PublicadorDiferido;
-import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donaciones.DonacionesRepository;
+import ar.edu.utn.donatrack.domain.fotos.FotosRecepcion;
+import ar.edu.utn.donatrack.domain.notificaciones.PublicadorDiferido;
+import ar.edu.utn.donatrack.domain.notificaciones.ServicioNotificaciones;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import ar.edu.utn.donatrack.web.soporte.Formato;

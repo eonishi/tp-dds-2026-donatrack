@@ -1,12 +1,12 @@
 package ar.edu.utn.donatrack.schedules;
 
 import ar.edu.utn.donatrack.app.ConfiguracionBase;
-import ar.edu.utn.donatrack.beneficiarios.BeneficiariosRepository;
-import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
-import ar.edu.utn.donatrack.propuestas.PropuestaRepositoryImpl;
-import ar.edu.utn.donatrack.propuestas.ServicioMatchmakingDonaciones;
-import ar.edu.utn.donatrack.propuestas.matchmaking.AlgoritmoCompatibilidadSemantica;
-import ar.edu.utn.donatrack.propuestas.matchmaking.AlgoritmoPrioridadSubAtendidos;
+import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
+import ar.edu.utn.donatrack.domain.donaciones.DonacionesRepository;
+import ar.edu.utn.donatrack.domain.propuestas.PropuestaRepositoryImpl;
+import ar.edu.utn.donatrack.domain.propuestas.ServicioMatchmakingDonaciones;
+import ar.edu.utn.donatrack.domain.propuestas.matchmaking.AlgoritmoCompatibilidadSemantica;
+import ar.edu.utn.donatrack.domain.propuestas.matchmaking.AlgoritmoPrioridadSubAtendidos;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import java.time.LocalDate;
 import java.util.List;

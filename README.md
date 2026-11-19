@@ -18,10 +18,10 @@ El sistema se divide en dos microservicios (ver [enunciado 2](./docs/enunciado/e
 
 | Módulo | Responsabilidad | Paquetes de dominio |
 | --- | --- | --- |
-| [`donaciones`](./donaciones) | Donaciones, donantes, entidades beneficiarias, necesidades, matchmaking y notificaciones | `donaciones`, `donantes`, `beneficiarios`, `bienes`, `propuestas` (incluye `matchmaking`), `notificaciones`, `importacion`, `ubicacion`, `seguimiento`, `flota`, `fotos` |
+| [`donaciones`](./donaciones) | Donaciones, donantes, entidades beneficiarias, necesidades, matchmaking y notificaciones | Bajo `domain/`: `donaciones`, `donantes`, `beneficiarios`, `bienes`, `propuestas` (incluye `matchmaking`), `notificaciones` (incluye `infraestructura`), `importacion`, `ubicacion`, `seguimiento`, `flota`, `fotos` |
 | [`logistica`](./logistica) | Flota de camiones, rutas, destinos, monitoreo en tiempo real y planificación | `logistica` (incluye `monitoreo` y `planificacion`) |
 
-En `donaciones`, además de los paquetes de dominio:
+En `donaciones`, además de los paquetes de dominio (`ar.edu.utn.donatrack.domain.*`, cada uno con sus entidades, sus repositorios y sus adaptadores externos):
 
 | Paquete | Qué contiene |
 | --- | --- |
@@ -31,6 +31,7 @@ En `donaciones`, además de los paquetes de dominio:
 | `security` | Login, sesiones, roles y reglas de acceso |
 | `schedules` | Programas autónomos para un planificador externo (ver abajo) |
 | `demo` | Datos de prueba opcionales |
+| `persistencia` | Soporte compartido de los repositorios (`Busqueda`) |
 
 Los tests de cada clase viven en el mismo paquete que la clase que prueban.
 
@@ -49,7 +50,7 @@ La interfaz es un cliente liviano renderizado del lado del servidor dentro de
 | --- | --- |
 | Model | El dominio y los repositorios de `donaciones` |
 | View | Plantillas Handlebars en `donaciones/src/main/resources/templates/` (`layout.hbs` + una por página) |
-| Controller | `donaciones/src/main/java/ar/edu/utn/donatrack/web/controller/` |
+| Controller | `donaciones/src/main/java/ar/edu/utn/donatrack/web/` (un subpaquete por funcionalidad) |
 | Estáticos | `donaciones/src/main/resources/public/` (CSS, imágenes) |
 
 La API JSON sigue en `/api/v1` para la integración con logística.

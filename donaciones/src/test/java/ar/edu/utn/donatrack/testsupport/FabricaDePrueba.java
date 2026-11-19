@@ -1,12 +1,12 @@
 package ar.edu.utn.donatrack.testsupport;
 
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
-import ar.edu.utn.donatrack.bienes.Bien;
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donantes.Donante;
-import ar.edu.utn.donatrack.notificaciones.NotificadorPorCanal;
-import ar.edu.utn.donatrack.notificaciones.ResultadoEnvio;
-import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.bienes.Bien;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donantes.Donante;
+import ar.edu.utn.donatrack.domain.notificaciones.NotificadorPorCanal;
+import ar.edu.utn.donatrack.domain.notificaciones.ResultadoEnvio;
+import ar.edu.utn.donatrack.domain.notificaciones.ServicioNotificaciones;
 import java.util.List;
 
 /**

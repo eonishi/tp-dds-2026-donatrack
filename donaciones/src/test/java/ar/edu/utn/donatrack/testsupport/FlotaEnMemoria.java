@@ -1,8 +1,8 @@
 package ar.edu.utn.donatrack.testsupport;
 
-import ar.edu.utn.donatrack.flota.Camion;
-import ar.edu.utn.donatrack.flota.FlotaLogistica;
-import ar.edu.utn.donatrack.flota.Ruta;
+import ar.edu.utn.donatrack.domain.flota.Camion;
+import ar.edu.utn.donatrack.domain.flota.FlotaLogistica;
+import ar.edu.utn.donatrack.domain.flota.Ruta;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

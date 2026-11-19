@@ -1,7 +1,7 @@
 package ar.edu.utn.donatrack.web.soporte;
 
-import ar.edu.utn.donatrack.fotos.FotosRecepcion;
-import ar.edu.utn.donatrack.fotos.FotosRecepcion.FotoSubida;
+import ar.edu.utn.donatrack.domain.fotos.FotosRecepcion;
+import ar.edu.utn.donatrack.domain.fotos.FotosRecepcion.FotoSubida;
 import io.javalin.http.Context;
 import io.javalin.http.UploadedFile;
 import java.io.IOException;

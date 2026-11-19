@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.utn.donatrack.flota.Ruta;
-import ar.edu.utn.donatrack.seguimiento.LogisticaNoDisponibleException;
+import ar.edu.utn.donatrack.domain.flota.Ruta;
+import ar.edu.utn.donatrack.domain.seguimiento.LogisticaNoDisponibleException;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.EscenarioHttp;
 import ar.edu.utn.donatrack.testsupport.FlotaEnMemoria;

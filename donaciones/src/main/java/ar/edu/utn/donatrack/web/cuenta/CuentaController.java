@@ -2,8 +2,8 @@ package ar.edu.utn.donatrack.web.cuenta;
 
 import static io.javalin.apibuilder.ApiBuilder.get;
 
-import ar.edu.utn.donatrack.notificaciones.AvisoBandeja;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
+import ar.edu.utn.donatrack.domain.notificaciones.AvisoBandeja;
+import ar.edu.utn.donatrack.domain.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import ar.edu.utn.donatrack.web.soporte.Formato;

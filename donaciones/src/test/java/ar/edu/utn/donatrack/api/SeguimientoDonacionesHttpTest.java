@@ -3,7 +3,7 @@ package ar.edu.utn.donatrack.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.utn.donatrack.seguimiento.PosicionCamion;
+import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.BaseDePrueba;
 import com.fasterxml.jackson.databind.JsonNode;

@@ -1,13 +1,13 @@
 package ar.edu.utn.donatrack.web.soporte;
 
-import ar.edu.utn.donatrack.bienes.Bien;
-import ar.edu.utn.donatrack.bienes.Categoria;
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
-import ar.edu.utn.donatrack.donaciones.HistorialEstado;
-import ar.edu.utn.donatrack.donantes.Donante;
-import ar.edu.utn.donatrack.donantes.PersonaHumana;
-import ar.edu.utn.donatrack.donantes.PersonajeJuridica;
+import ar.edu.utn.donatrack.domain.bienes.Bien;
+import ar.edu.utn.donatrack.domain.bienes.Categoria;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donaciones.EstadoDonacion;
+import ar.edu.utn.donatrack.domain.donaciones.HistorialEstado;
+import ar.edu.utn.donatrack.domain.donantes.Donante;
+import ar.edu.utn.donatrack.domain.donantes.PersonaHumana;
+import ar.edu.utn.donatrack.domain.donantes.PersonajeJuridica;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;

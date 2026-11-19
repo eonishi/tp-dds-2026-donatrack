@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
-import ar.edu.utn.donatrack.beneficiarios.Necesidad;
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.beneficiarios.Necesidad;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donaciones.EstadoDonacion;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
@@ -121,12 +121,12 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
     withTransaction(
         () ->
             persist(
-                new ar.edu.utn.donatrack.bienes.SubCategoria(
-                    "[DEMO] Sillas", ar.edu.utn.donatrack.bienes.Categoria.ALIMENTO)));
+                new ar.edu.utn.donatrack.domain.bienes.SubCategoria(
+                    "[DEMO] Sillas", ar.edu.utn.donatrack.domain.bienes.Categoria.ALIMENTO)));
     assertThrows(IllegalStateException.class, this::seed);
     entityManager().clear();
     assertTrue(
-        new ar.edu.utn.donatrack.bienes.SubcategoriasRepository()
+        new ar.edu.utn.donatrack.domain.bienes.SubcategoriasRepository()
             .buscarPorNombre("[DEMO] Arroz")
             .isEmpty());
     assertTrue(DemoDataset.EMAILS.stream().noneMatch(auth::existeUsuario));
@@ -175,7 +175,7 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
                 Clock.systemUTC(),
                 plate ->
                     java.util.Optional.of(
-                        new ar.edu.utn.donatrack.seguimiento.PosicionCamion(
+                        new ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion(
                             plate, -34.5985, -58.4201, "2026-11-07T10:15:00")))
             .start(0);
     try {
@@ -236,12 +236,12 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
         () -> {
           createQuery(
                   "select p from PropuestaDeAsignacion p where p.donacion.donante.numDocumento in ('99000001', '30999999991')",
-                  ar.edu.utn.donatrack.propuestas.PropuestaDeAsignacion.class)
+                  ar.edu.utn.donatrack.domain.propuestas.PropuestaDeAsignacion.class)
               .getResultList()
               .forEach(this::remove);
           createQuery(
                   "select a from AvisoBandeja a where a.mensaje like '[DEMO]%'",
-                  ar.edu.utn.donatrack.notificaciones.AvisoBandeja.class)
+                  ar.edu.utn.donatrack.domain.notificaciones.AvisoBandeja.class)
               .getResultList()
               .forEach(this::remove);
           createQuery(
@@ -260,13 +260,13 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
               .forEach(this::remove);
           createQuery(
                   "select d from Donante d where d.numDocumento in ('99000001', '30999999991')",
-                  ar.edu.utn.donatrack.donantes.Donante.class)
+                  ar.edu.utn.donatrack.domain.donantes.Donante.class)
               .getResultList()
               .forEach(this::remove);
           entityManager().flush();
           createQuery(
                   "select s from SubCategoria s where s.nombre like '[DEMO]%'",
-                  ar.edu.utn.donatrack.bienes.SubCategoria.class)
+                  ar.edu.utn.donatrack.domain.bienes.SubCategoria.class)
               .getResultList()
               .forEach(this::remove);
           DemoDatasetVersion marker = find(DemoDatasetVersion.class, DemoDataset.VERSION);

@@ -2,12 +2,12 @@ package ar.edu.utn.donatrack.testsupport;
 
 import ar.edu.utn.donatrack.app.DonaTrackServidor;
 import ar.edu.utn.donatrack.app.ServiciosExternos;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
-import ar.edu.utn.donatrack.notificaciones.NotificadorPorCanal;
-import ar.edu.utn.donatrack.notificaciones.ResultadoEnvio;
-import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
-import ar.edu.utn.donatrack.seguimiento.PosicionesCamiones;
-import ar.edu.utn.donatrack.ubicacion.Coordenadas;
+import ar.edu.utn.donatrack.domain.notificaciones.BandejaNotificacionesRepository;
+import ar.edu.utn.donatrack.domain.notificaciones.NotificadorPorCanal;
+import ar.edu.utn.donatrack.domain.notificaciones.ResultadoEnvio;
+import ar.edu.utn.donatrack.domain.notificaciones.ServicioNotificaciones;
+import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import io.javalin.Javalin;
 import java.time.Clock;
 import java.util.Optional;

@@ -1,10 +1,10 @@
 package ar.edu.utn.donatrack.web.soporte;
 
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.seguimiento.LogisticaNoDisponibleException;
-import ar.edu.utn.donatrack.seguimiento.PosicionCamion;
-import ar.edu.utn.donatrack.seguimiento.PosicionesCamiones;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.seguimiento.LogisticaNoDisponibleException;
+import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
+import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;

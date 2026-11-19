@@ -2,7 +2,7 @@ package ar.edu.utn.donatrack.web.publico;
 
 import static io.javalin.apibuilder.ApiBuilder.get;
 
-import ar.edu.utn.donatrack.fotos.AlmacenFotosLocal;
+import ar.edu.utn.donatrack.domain.fotos.AlmacenFotosLocal;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 import java.io.IOException;

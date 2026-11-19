@@ -2,14 +2,14 @@ package ar.edu.utn.donatrack.web.necesidades;
 
 import static ar.edu.utn.donatrack.web.soporte.Formularios.enumerado;
 
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
-import ar.edu.utn.donatrack.beneficiarios.Necesidad;
-import ar.edu.utn.donatrack.beneficiarios.NecesidadRecurrente;
-import ar.edu.utn.donatrack.beneficiarios.TipoPeriodo;
-import ar.edu.utn.donatrack.bienes.Categoria;
-import ar.edu.utn.donatrack.bienes.SubCategoria;
-import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
-import ar.edu.utn.donatrack.bienes.UnidadMedida;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.beneficiarios.Necesidad;
+import ar.edu.utn.donatrack.domain.beneficiarios.NecesidadRecurrente;
+import ar.edu.utn.donatrack.domain.beneficiarios.TipoPeriodo;
+import ar.edu.utn.donatrack.domain.bienes.Categoria;
+import ar.edu.utn.donatrack.domain.bienes.SubCategoria;
+import ar.edu.utn.donatrack.domain.bienes.SubcategoriasRepository;
+import ar.edu.utn.donatrack.domain.bienes.UnidadMedida;
 import ar.edu.utn.donatrack.web.soporte.Formularios.DatoInvalido;
 import io.javalin.http.Context;
 import java.util.HashMap;

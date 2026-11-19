@@ -3,7 +3,7 @@ package ar.edu.utn.donatrack.security;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.utn.donatrack.donantes.Donante;
+import ar.edu.utn.donatrack.domain.donantes.Donante;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.EscenarioHttp;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;

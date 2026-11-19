@@ -6,9 +6,9 @@ import static io.javalin.apibuilder.ApiBuilder.post;
 
 import ar.edu.utn.donatrack.api.error.ApiException;
 import ar.edu.utn.donatrack.api.validation.DtoValidator;
-import ar.edu.utn.donatrack.bienes.Categoria;
-import ar.edu.utn.donatrack.bienes.SubCategoria;
-import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
+import ar.edu.utn.donatrack.domain.bienes.Categoria;
+import ar.edu.utn.donatrack.domain.bienes.SubCategoria;
+import ar.edu.utn.donatrack.domain.bienes.SubcategoriasRepository;
 import ar.edu.utn.donatrack.security.Role;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.http.Context;

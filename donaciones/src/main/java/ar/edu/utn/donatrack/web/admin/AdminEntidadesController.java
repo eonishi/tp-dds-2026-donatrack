@@ -2,9 +2,9 @@ package ar.edu.utn.donatrack.web.admin;
 
 import static io.javalin.apibuilder.ApiBuilder.get;
 
-import ar.edu.utn.donatrack.beneficiarios.BeneficiariosRepository;
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
-import ar.edu.utn.donatrack.donantes.MedioDeContacto;
+import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.donantes.MedioDeContacto;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.web.soporte.Vistas;

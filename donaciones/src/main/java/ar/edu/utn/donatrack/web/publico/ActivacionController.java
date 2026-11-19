@@ -3,7 +3,7 @@ package ar.edu.utn.donatrack.web.publico;
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.post;
 
-import ar.edu.utn.donatrack.donantes.DonantesRepository;
+import ar.edu.utn.donatrack.domain.donantes.DonantesRepository;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.Context;

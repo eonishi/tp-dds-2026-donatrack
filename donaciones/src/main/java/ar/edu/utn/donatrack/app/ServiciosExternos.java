@@ -1,11 +1,11 @@
 package ar.edu.utn.donatrack.app;
 
-import ar.edu.utn.donatrack.flota.FlotaLogistica;
-import ar.edu.utn.donatrack.flota.FlotaLogisticaGraphql;
-import ar.edu.utn.donatrack.seguimiento.PosicionesCamiones;
-import ar.edu.utn.donatrack.seguimiento.PosicionesCamionesGraphql;
-import ar.edu.utn.donatrack.ubicacion.Geocodificador;
-import ar.edu.utn.donatrack.ubicacion.GeocodificadorNominatim;
+import ar.edu.utn.donatrack.domain.flota.FlotaLogistica;
+import ar.edu.utn.donatrack.domain.flota.FlotaLogisticaGraphql;
+import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
+import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamionesGraphql;
+import ar.edu.utn.donatrack.domain.ubicacion.Geocodificador;
+import ar.edu.utn.donatrack.domain.ubicacion.GeocodificadorNominatim;
 
 /**
  * Lo que donaciones consulta afuera: logística (posiciones y flota) y la geocodificación. Las

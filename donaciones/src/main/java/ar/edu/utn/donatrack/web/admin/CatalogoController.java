@@ -3,9 +3,9 @@ package ar.edu.utn.donatrack.web.admin;
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.post;
 
-import ar.edu.utn.donatrack.bienes.Categoria;
-import ar.edu.utn.donatrack.bienes.SubCategoria;
-import ar.edu.utn.donatrack.bienes.SubcategoriasRepository;
+import ar.edu.utn.donatrack.domain.bienes.Categoria;
+import ar.edu.utn.donatrack.domain.bienes.SubCategoria;
+import ar.edu.utn.donatrack.domain.bienes.SubcategoriasRepository;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import ar.edu.utn.donatrack.web.soporte.Formato;

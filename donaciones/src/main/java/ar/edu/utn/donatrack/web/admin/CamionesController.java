@@ -3,12 +3,12 @@ package ar.edu.utn.donatrack.web.admin;
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.post;
 
-import ar.edu.utn.donatrack.flota.Camion;
-import ar.edu.utn.donatrack.flota.FlotaLogistica;
+import ar.edu.utn.donatrack.domain.flota.Camion;
+import ar.edu.utn.donatrack.domain.flota.FlotaLogistica;
+import ar.edu.utn.donatrack.domain.seguimiento.LogisticaNoDisponibleException;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Sesiones;
 import ar.edu.utn.donatrack.security.Usuario;
-import ar.edu.utn.donatrack.seguimiento.LogisticaNoDisponibleException;
 import ar.edu.utn.donatrack.web.soporte.Vistas;
 import io.javalin.http.Context;
 import java.util.Comparator;

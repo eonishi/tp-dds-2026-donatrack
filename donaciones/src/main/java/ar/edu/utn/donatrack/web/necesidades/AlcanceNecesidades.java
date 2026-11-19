@@ -1,7 +1,7 @@
 package ar.edu.utn.donatrack.web.necesidades;
 
-import ar.edu.utn.donatrack.beneficiarios.BeneficiariosRepository;
-import ar.edu.utn.donatrack.beneficiarios.EntidadBeneficiaria;
+import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
+import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import ar.edu.utn.donatrack.web.soporte.Vistas;

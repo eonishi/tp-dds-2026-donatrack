@@ -1,11 +1,11 @@
 package ar.edu.utn.donatrack.schedules;
 
 import ar.edu.utn.donatrack.app.ConfiguracionBase;
-import ar.edu.utn.donatrack.donantes.DonantesRepository;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
-import ar.edu.utn.donatrack.notificaciones.NotificadorDesdeEntorno;
-import ar.edu.utn.donatrack.notificaciones.ServicioNotificaciones;
-import ar.edu.utn.donatrack.notificaciones.eventos.EventoAusenciaDonante;
+import ar.edu.utn.donatrack.domain.donantes.DonantesRepository;
+import ar.edu.utn.donatrack.domain.notificaciones.BandejaNotificacionesRepository;
+import ar.edu.utn.donatrack.domain.notificaciones.NotificadorDesdeEntorno;
+import ar.edu.utn.donatrack.domain.notificaciones.ServicioNotificaciones;
+import ar.edu.utn.donatrack.domain.notificaciones.eventos.EventoAusenciaDonante;
 import java.time.Clock;
 import java.time.LocalDate;
 import org.slf4j.Logger;

@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.utn.donatrack.seguimiento.PosicionCamion;
+import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
+import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.EscenarioHttp;
 import ar.edu.utn.donatrack.testsupport.FlotaEnMemoria;
-import ar.edu.utn.donatrack.ubicacion.UbicadorEntidades;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.javalin.Javalin;
 import java.net.http.HttpResponse;

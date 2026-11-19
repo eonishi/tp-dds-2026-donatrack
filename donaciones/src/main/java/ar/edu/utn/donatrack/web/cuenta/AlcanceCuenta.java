@@ -1,9 +1,9 @@
 package ar.edu.utn.donatrack.web.cuenta;
 
-import ar.edu.utn.donatrack.donaciones.Donacion;
-import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
-import ar.edu.utn.donatrack.notificaciones.AvisoBandeja;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
+import ar.edu.utn.donatrack.domain.donaciones.Donacion;
+import ar.edu.utn.donatrack.domain.donaciones.DonacionesRepository;
+import ar.edu.utn.donatrack.domain.notificaciones.AvisoBandeja;
+import ar.edu.utn.donatrack.domain.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.ForbiddenResponse;
