@@ -112,8 +112,8 @@ public final class PaginasPublicasController {
     return new EntregaPublica(
         donacion.getEntidadBeneficiaria().getRazonSocial(),
         fecha.equals(LocalDateTime.MIN) ? "" : fecha.format(FORMATO_FECHA),
-        Vistas.bienes(donacion),
-        donacion.getFotos().stream().filter(Vistas::esFotoMostrable).toList(),
+        Formato.bienes(donacion),
+        donacion.getFotos().stream().filter(Formato::esFotoMostrable).toList(),
         fecha);
   }
 

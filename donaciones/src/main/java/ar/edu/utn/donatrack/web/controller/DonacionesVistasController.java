@@ -105,7 +105,7 @@ public class DonacionesVistasController {
                 d ->
                     elegidas.isEmpty()
                         || tieneBien(d, b -> elegidas.contains(b.getSubcategoria().getNombre())))
-            .sorted(Comparator.comparing(Vistas::ultimoCambio).reversed())
+            .sorted(Comparator.comparing(Formato::ultimoCambio).reversed())
             .map(d -> new DonacionVista(d, alcance.muestraDonante()))
             .toList();
 
@@ -119,14 +119,15 @@ public class DonacionesVistasController {
     modelo.put(
         "estados",
         Arrays.stream(EstadoDonacion.values())
-            .map(e -> Vistas.opcion(e.name(), Vistas.nombre(e), estado.orElse(null) == e))
+            .map(e -> Vistas.opcion(e.name(), Formato.nombre(e), estado.orElse(null) == e))
             .toList());
     modelo.put(
         "categorias",
         Arrays.stream(Categoria.values())
             .map(
                 c ->
-                    Vistas.opcion(c.name(), Vistas.nombreCategoria(c), categoria.orElse(null) == c))
+                    Vistas.opcion(
+                        c.name(), Formato.nombreCategoria(c), categoria.orElse(null) == c))
             .toList());
     modelo.put(
         "subcategorias",
@@ -290,9 +291,9 @@ public class DonacionesVistasController {
         .map(
             h ->
                 new Paso(
-                    h.getFecha() == null ? "" : Vistas.FECHA_HORA.format(h.getFecha()),
-                    Vistas.nombre(h.getEstadoAlcanzado()),
-                    Vistas.clase(h.getEstadoAlcanzado()),
+                    h.getFecha() == null ? "" : Formato.FECHA_HORA.format(h.getFecha()),
+                    Formato.nombre(h.getEstadoAlcanzado()),
+                    Formato.clase(h.getEstadoAlcanzado()),
                     h.getJustificacion() == null ? "" : h.getJustificacion()))
         .toList();
   }
@@ -334,7 +335,7 @@ public class DonacionesVistasController {
     /** Los estados a los que puede pasar, armados en el servidor con las reglas del dominio. */
     public List<Vistas.Opcion> getDestinos() {
       return AdministracionDonaciones.destinosPosibles(donacion.getEstado()).stream()
-          .map(e -> Vistas.opcion(e.name(), Vistas.nombre(e), e.name().equals(cargado.estado())))
+          .map(e -> Vistas.opcion(e.name(), Formato.nombre(e), e.name().equals(cargado.estado())))
           .toList();
     }
 
@@ -377,15 +378,15 @@ public class DonacionesVistasController {
     }
 
     public String getEstado() {
-      return Vistas.nombre(donacion.getEstado());
+      return Formato.nombre(donacion.getEstado());
     }
 
     public String getClaseEstado() {
-      return Vistas.clase(donacion.getEstado());
+      return Formato.clase(donacion.getEstado());
     }
 
     public List<String> getBienes() {
-      return Vistas.bienes(donacion);
+      return Formato.bienes(donacion);
     }
 
     public String getEntidad() {
@@ -396,14 +397,14 @@ public class DonacionesVistasController {
     /** Quién donó: vacío salvo para la administración. */
     public String getDonante() {
       return muestraDonante && donacion.getDonante() != null
-          ? Vistas.nombreDonante(donacion.getDonante())
+          ? Formato.nombreDonante(donacion.getDonante())
           : "";
     }
 
     public String getActualizada() {
-      return Vistas.ultimoCambio(donacion).equals(LocalDateTime.MIN)
+      return Formato.ultimoCambio(donacion).equals(LocalDateTime.MIN)
           ? ""
-          : Vistas.FECHA_HORA.format(Vistas.ultimoCambio(donacion));
+          : Formato.FECHA_HORA.format(Formato.ultimoCambio(donacion));
     }
 
     public boolean isEnCamino() {
@@ -415,7 +416,7 @@ public class DonacionesVistasController {
     }
 
     public List<String> getFotos() {
-      return donacion.getFotos().stream().filter(Vistas::esFotoMostrable).toList();
+      return donacion.getFotos().stream().filter(Formato::esFotoMostrable).toList();
     }
   }
 }

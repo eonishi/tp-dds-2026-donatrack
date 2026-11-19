@@ -1,36 +1,20 @@
 package ar.edu.utn.donatrack.web.controller;
 
-import ar.edu.utn.donatrack.bienes.Bien;
-import ar.edu.utn.donatrack.bienes.Categoria;
 import ar.edu.utn.donatrack.donaciones.Donacion;
 import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
-import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
-import ar.edu.utn.donatrack.donaciones.HistorialEstado;
-import ar.edu.utn.donatrack.donantes.Donante;
-import ar.edu.utn.donatrack.donantes.PersonaHumana;
-import ar.edu.utn.donatrack.donantes.PersonajeJuridica;
-import ar.edu.utn.donatrack.notificaciones.AvisoBandeja;
-import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Ayudas comunes de los controllers de vistas: sesión, modelo base y formatos para mostrar. */
+/** Ayudas de request para los controllers de vistas: sesión, modelo base, avisos y paginado. */
 final class Vistas {
-  static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-  static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
   private Vistas() {}
 
   /**
@@ -111,84 +95,6 @@ final class Vistas {
     }
   }
 
-  /** "3 kilogramos de Arroz". */
-  static String describir(Bien bien) {
-    double cantidad = bien.getCantidad();
-    String numero =
-        cantidad == Math.rint(cantidad)
-            ? String.valueOf((long) cantidad)
-            : String.valueOf(cantidad);
-    return numero
-        + " "
-        + bien.getUnidad().name().toLowerCase().replace('_', ' ')
-        + " de "
-        + bien.getSubcategoria().getNombre();
-  }
-
-  /** Nombre y apellido de la persona humana, o razón social de la jurídica. */
-  static String nombreDonante(Donante donante) {
-    if (donante instanceof PersonajeJuridica juridica) {
-      return juridica.getRazonSocial();
-    }
-    if (donante instanceof PersonaHumana humana) {
-      return (humana.getNombre() + " " + Optional.ofNullable(humana.getApellido()).orElse(""))
-          .trim();
-    }
-    return "";
-  }
-
-  static List<String> bienes(Donacion donacion) {
-    return donacion.getBienes().stream().map(Vistas::describir).toList();
-  }
-
-  /** Último cambio de estado, para ordenar de lo más reciente a lo más viejo. */
-  static LocalDateTime ultimoCambio(Donacion donacion) {
-    return donacion.getHistorialEstado().stream()
-        .map(HistorialEstado::getFecha)
-        .max(Comparator.naturalOrder())
-        .orElse(LocalDateTime.MIN);
-  }
-
-  /** Nombre legible de un estado, para chips y filtros. */
-  static String nombre(EstadoDonacion estado) {
-    return switch (estado) {
-      case EN_DEPOSITO -> "En depósito";
-      case ASIGNACION_REALIZADA -> "Asignada";
-      case LISTA_PARA_ENTREGAR -> "Lista para entregar";
-      case EN_TRASLADO -> "En camino";
-      case ENTREGADA -> "Entregada";
-      case ENTREGA_FALLIDA -> "Entrega con problemas";
-      case VENCIDA -> "Vencida";
-    };
-  }
-
-  /**
-   * Solo URLs que la vista puede mostrar en un {@code <img>} sin riesgo: http(s) o las fotos
-   * locales que sirve el propio sistema.
-   */
-  static boolean esFotoMostrable(String url) {
-    return url != null && (url.matches("(?i)^https?://.+") || url.matches("^/fotos/[a-z0-9.-]+$"));
-  }
-
-  static String nombreCategoria(Categoria categoria) {
-    return switch (categoria) {
-      case ALIMENTO -> "Alimentos";
-      case VESTIMENTA -> "Vestimenta";
-      case MOBILIARIO -> "Mobiliario";
-    };
-  }
-
-  /** Color del chip de cada estado (clases de Bootstrap). */
-  static String clase(EstadoDonacion estado) {
-    return switch (estado) {
-      case ENTREGADA -> "text-bg-success";
-      case EN_TRASLADO -> "text-bg-primary";
-      case ENTREGA_FALLIDA, VENCIDA -> "text-bg-danger";
-      case ASIGNACION_REALIZADA, LISTA_PARA_ENTREGAR -> "text-bg-info";
-      case EN_DEPOSITO -> "text-bg-secondary";
-    };
-  }
-
   static Opcion opcion(String valor, String texto, boolean elegida) {
     return new Opcion(valor, texto, elegida);
   }
@@ -215,48 +121,6 @@ final class Vistas {
 
     public boolean isElegida() {
       return elegida;
-    }
-  }
-
-  /**
-   * Muestra la bandeja de avisos y los marca como leídos. Los que no se habían leído se resaltan
-   * esta vez.
-   */
-  static void bandeja(
-      Context ctx,
-      Usuario usuario,
-      List<AvisoBandeja> avisos,
-      BandejaNotificacionesRepository repositorio) {
-    List<AvisoVista> vistas = avisos.stream().map(AvisoVista::new).toList();
-    repositorio.marcarLeidos(avisos);
-    Map<String, Object> modelo = modelo(usuario);
-    modelo.put("avisos", vistas);
-    modelo.put("nuevos", vistas.stream().filter(AvisoVista::isNuevo).count());
-    ctx.render("notificaciones", modelo);
-  }
-
-  /** Un aviso de la bandeja (getters para Handlebars). */
-  public static final class AvisoVista {
-    private final String mensaje;
-    private final String fecha;
-    private final boolean nuevo;
-
-    AvisoVista(AvisoBandeja aviso) {
-      this.mensaje = aviso.getMensaje();
-      this.fecha = FECHA_HORA.format(aviso.getFecha());
-      this.nuevo = !aviso.isLeido();
-    }
-
-    public String getMensaje() {
-      return mensaje;
-    }
-
-    public String getFecha() {
-      return fecha;
-    }
-
-    public boolean isNuevo() {
-      return nuevo;
     }
   }
 }

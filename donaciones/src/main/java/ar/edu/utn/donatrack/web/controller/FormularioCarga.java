@@ -229,7 +229,7 @@ final class FormularioCarga {
 
     public List<Vistas.Opcion> getCategorias() {
       return Arrays.stream(Categoria.values())
-          .map(c -> Vistas.opcion(c.name(), Vistas.nombreCategoria(c), elegida("categoria", c)))
+          .map(c -> Vistas.opcion(c.name(), Formato.nombreCategoria(c), elegida("categoria", c)))
           .toList();
     }
 
@@ -266,7 +266,7 @@ final class FormularioCarga {
                       .orElse(categoria));
       if (delCatalogo != categoria) {
         throw new IllegalArgumentException(
-            nombre + " está en el catálogo como " + Vistas.nombreCategoria(delCatalogo) + ".");
+            nombre + " está en el catálogo como " + Formato.nombreCategoria(delCatalogo) + ".");
       }
       if (categoria.requiereEstadoDeUso()) {
         EstadoUso estado = enumerado(EstadoUso.class, "estadoDeUso", "elegí si es nuevo o usado.");

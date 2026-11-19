@@ -106,11 +106,11 @@ public class VencidasController implements WithSimplePersistenceUnit {
     }
 
     public List<String> getBienes() {
-      return Vistas.bienes(donacion);
+      return Formato.bienes(donacion);
     }
 
     public String getVence() {
-      return vence == null ? "" : Vistas.FECHA.format(vence);
+      return vence == null ? "" : Formato.FECHA.format(vence);
     }
 
     public boolean isVencida() {

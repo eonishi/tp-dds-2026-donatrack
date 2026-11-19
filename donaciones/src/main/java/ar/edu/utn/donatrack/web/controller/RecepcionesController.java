@@ -140,7 +140,7 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
     Map<String, Object> modelo = Vistas.modelo(usuario);
     List<Donacion> propias =
         usuario.getEntidadId().map(donaciones::getDonacionesDeEntidad).orElse(List.of()).stream()
-            .sorted(Comparator.comparing(Vistas::ultimoCambio).reversed())
+            .sorted(Comparator.comparing(Formato::ultimoCambio).reversed())
             .toList();
     modelo.put(
         "enCamino",
@@ -177,7 +177,7 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
     }
 
     public List<String> getBienes() {
-      return Vistas.bienes(donacion);
+      return Formato.bienes(donacion);
     }
 
     public String getCamion() {
@@ -185,15 +185,15 @@ public class RecepcionesController implements WithSimplePersistenceUnit {
     }
 
     public String getSalio() {
-      return donacion.fechaDeTraslado().map(Vistas.FECHA_HORA::format).orElse("");
+      return donacion.fechaDeTraslado().map(Formato.FECHA_HORA::format).orElse("");
     }
 
     public String getRecibida() {
-      return donacion.fechaDeEntrega().map(Vistas.FECHA_HORA::format).orElse("");
+      return donacion.fechaDeEntrega().map(Formato.FECHA_HORA::format).orElse("");
     }
 
     public List<String> getFotos() {
-      return donacion.getFotos().stream().filter(Vistas::esFotoMostrable).toList();
+      return donacion.getFotos().stream().filter(Formato::esFotoMostrable).toList();
     }
   }
 }

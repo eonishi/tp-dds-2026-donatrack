@@ -64,7 +64,7 @@ final class Seguimiento {
               EntidadBeneficiaria entidad = d.getEntidadBeneficiaria();
               return new Entrega(
                   d.getId().toString(),
-                  Vistas.bienes(d),
+                  Formato.bienes(d),
                   entidad == null ? "" : entidad.getRazonSocial(),
                   entidad == null ? null : entidad.getLatitud().orElse(null),
                   entidad == null ? null : entidad.getLongitud().orElse(null),

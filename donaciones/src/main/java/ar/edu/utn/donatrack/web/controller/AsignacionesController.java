@@ -86,7 +86,7 @@ public class AsignacionesController implements WithSimplePersistenceUnit {
                 d ->
                     Vistas.opcion(
                         d.getId().toString(),
-                        String.join(", ", Vistas.bienes(d)),
+                        String.join(", ", Formato.bienes(d)),
                         d.getId().toString().equals(elegida)))
             .toList());
     ctx.render("admin-asignaciones", modelo);
@@ -209,7 +209,7 @@ public class AsignacionesController implements WithSimplePersistenceUnit {
     }
 
     public List<String> getBienes() {
-      return Vistas.bienes(donacion);
+      return Formato.bienes(donacion);
     }
 
     public List<Candidato> getCandidatos() {

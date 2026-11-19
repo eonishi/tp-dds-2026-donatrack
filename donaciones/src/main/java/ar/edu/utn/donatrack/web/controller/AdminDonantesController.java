@@ -235,7 +235,7 @@ public final class AdminDonantesController implements WithSimplePersistenceUnit 
 
   private static Fila fila(Donante donante, Usuario cuenta) {
     String tipo;
-    String nombre = Vistas.nombreDonante(donante);
+    String nombre = Formato.nombreDonante(donante);
     if (donante instanceof PersonajeJuridica) {
       tipo = "Jurídica";
     } else if (donante instanceof PersonaHumana) {

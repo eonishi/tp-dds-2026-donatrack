@@ -2,11 +2,13 @@ package ar.edu.utn.donatrack.web.controller;
 
 import static io.javalin.apibuilder.ApiBuilder.get;
 
+import ar.edu.utn.donatrack.notificaciones.AvisoBandeja;
 import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.Context;
 import io.javalin.security.RouteRole;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -16,12 +18,14 @@ import java.util.Map;
 public class CuentaVistasController {
   private static final RouteRole[] DONANTE_O_ENTIDAD = {Role.DONANTE, Role.BENEFICIARIO};
 
-  private final Alcance.PorRol alcances;
+  private final AlcanceCuenta.PorRol alcances;
   private final BandejaNotificacionesRepository bandeja;
   private final Seguimiento seguimiento;
 
   CuentaVistasController(
-      Alcance.PorRol alcances, BandejaNotificacionesRepository bandeja, Seguimiento seguimiento) {
+      AlcanceCuenta.PorRol alcances,
+      BandejaNotificacionesRepository bandeja,
+      Seguimiento seguimiento) {
     this.alcances = alcances;
     this.bandeja = bandeja;
     this.seguimiento = seguimiento;
@@ -35,12 +39,12 @@ public class CuentaVistasController {
 
   private void notificaciones(Context ctx) {
     Usuario usuario = Vistas.usuario(ctx);
-    Vistas.bandeja(ctx, usuario, alcances.de(usuario).avisos(), bandeja);
+    bandeja(ctx, usuario, alcances.de(usuario).avisos(), bandeja);
   }
 
   private void seguimiento(Context ctx) {
     Usuario usuario = Vistas.usuario(ctx);
-    Alcance alcance = alcances.de(usuario);
+    AlcanceCuenta alcance = alcances.de(usuario);
     Map<String, Object> modelo = Vistas.modelo(usuario);
     modelo.put("entregas", seguimiento.entregas(alcance.donaciones()));
     modelo.put("posiciones", "/seguimiento/posiciones");
@@ -51,5 +55,47 @@ public class CuentaVistasController {
   private void posiciones(Context ctx) {
     Usuario usuario = Vistas.usuario(ctx);
     ctx.json(seguimiento.entregas(alcances.de(usuario).donaciones()));
+  }
+
+  /**
+   * Muestra la bandeja de avisos y los marca como leídos. Los que no se habían leído se resaltan
+   * esta vez.
+   */
+  private static void bandeja(
+      Context ctx,
+      Usuario usuario,
+      List<AvisoBandeja> avisos,
+      BandejaNotificacionesRepository repositorio) {
+    List<AvisoVista> vistas = avisos.stream().map(AvisoVista::new).toList();
+    repositorio.marcarLeidos(avisos);
+    Map<String, Object> modelo = Vistas.modelo(usuario);
+    modelo.put("avisos", vistas);
+    modelo.put("nuevos", vistas.stream().filter(AvisoVista::isNuevo).count());
+    ctx.render("notificaciones", modelo);
+  }
+
+  /** Un aviso de la bandeja (getters para Handlebars). */
+  public static final class AvisoVista {
+    private final String mensaje;
+    private final String fecha;
+    private final boolean nuevo;
+
+    AvisoVista(AvisoBandeja aviso) {
+      this.mensaje = aviso.getMensaje();
+      this.fecha = Formato.FECHA_HORA.format(aviso.getFecha());
+      this.nuevo = !aviso.isLeido();
+    }
+
+    public String getMensaje() {
+      return mensaje;
+    }
+
+    public String getFecha() {
+      return fecha;
+    }
+
+    public boolean isNuevo() {
+      return nuevo;
+    }
   }
 }

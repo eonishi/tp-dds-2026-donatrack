@@ -55,7 +55,7 @@ interface AlcanceDonaciones {
 
     /**
      * El alcance de la persona con sesión. Una cuenta con más de un rol toma el primero en este
-     * orden: donante, entidad, administración (el mismo orden de {@link Alcance.PorRol}).
+     * orden: donante, entidad, administración (el mismo orden de {@link AlcanceCuenta.PorRol}).
      */
     AlcanceDonaciones de(Usuario usuario) {
       if (usuario.hasRole(Role.DONANTE)) {

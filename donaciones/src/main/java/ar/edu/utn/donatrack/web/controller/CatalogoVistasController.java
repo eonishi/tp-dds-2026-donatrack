@@ -76,7 +76,7 @@ public class CatalogoVistasController implements WithSimplePersistenceUnit {
             .map(
                 c ->
                     new Grupo(
-                        Vistas.nombreCategoria(c),
+                        Formato.nombreCategoria(c),
                         todas.stream()
                             .filter(s -> s.getCategoria() == c)
                             .map(SubCategoria::getNombre)
@@ -86,7 +86,7 @@ public class CatalogoVistasController implements WithSimplePersistenceUnit {
     modelo.put(
         "categorias",
         Arrays.stream(Categoria.values())
-            .map(c -> Vistas.opcion(c.name(), Vistas.nombreCategoria(c), c == elegida))
+            .map(c -> Vistas.opcion(c.name(), Formato.nombreCategoria(c), c == elegida))
             .toList());
     modelo.put("form", Map.of("nombre", nombre));
     ctx.render("catalogo", modelo);

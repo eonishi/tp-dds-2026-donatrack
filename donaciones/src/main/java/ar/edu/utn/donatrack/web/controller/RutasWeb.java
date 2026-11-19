@@ -16,8 +16,8 @@ import ar.edu.utn.donatrack.propuestas.ServicioMatchmakingDonaciones;
 import ar.edu.utn.donatrack.seguimiento.PosicionesCamiones;
 import java.time.Clock;
 
-/** Arma los controllers de las vistas de cada rol (donante, entidad y administración). */
-public final class VistasPorRol {
+/** Arma los controllers de las vistas web autenticadas y registra sus rutas. */
+public final class RutasWeb {
   private final CuentaVistasController cuenta;
   private final CargaDonacionesVistasController cargaDonaciones;
   private final DonacionesVistasController donacionesVistas;
@@ -29,7 +29,7 @@ public final class VistasPorRol {
   private final CatalogoVistasController catalogo;
   private final LogisticaVistasController logistica;
 
-  public VistasPorRol(
+  public RutasWeb(
       DonacionesRepository donaciones,
       DonantesRepository donantes,
       CargaDonacion cargaDonacion,
@@ -47,7 +47,8 @@ public final class VistasPorRol {
       Clock clock) {
     Seguimiento seguimiento = new Seguimiento(posiciones);
     this.cuenta =
-        new CuentaVistasController(new Alcance.PorRol(donaciones, bandeja), bandeja, seguimiento);
+        new CuentaVistasController(
+            new AlcanceCuenta.PorRol(donaciones, bandeja), bandeja, seguimiento);
     this.cargaDonaciones =
         new CargaDonacionesVistasController(donantes, subcategorias, cargaDonacion);
     this.donacionesVistas =

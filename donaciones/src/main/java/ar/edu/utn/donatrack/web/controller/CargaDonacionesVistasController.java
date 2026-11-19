@@ -33,7 +33,7 @@ import java.util.Map;
  *       400 con los errores por fila y lo cargado, sin guardar nada.
  * </ul>
  *
- * <p>Sus rutas se registran antes que {@code /donaciones/{id}} (ver {@link VistasPorRol}), para que
+ * <p>Sus rutas se registran antes que {@code /donaciones/{id}} (ver {@link RutasWeb}), para que
  * {@code nueva} no se tome como un id.
  */
 public class CargaDonacionesVistasController implements WithSimplePersistenceUnit {
@@ -104,7 +104,7 @@ public class CargaDonacionesVistasController implements WithSimplePersistenceUni
                 d ->
                     Vistas.opcion(
                         d.getId().toString(),
-                        Vistas.nombreDonante(d),
+                        Formato.nombreDonante(d),
                         d.getId().toString().equals(formulario.donanteId())))
             .sorted(Comparator.comparing(Vistas.Opcion::getTexto, String.CASE_INSENSITIVE_ORDER))
             .toList());

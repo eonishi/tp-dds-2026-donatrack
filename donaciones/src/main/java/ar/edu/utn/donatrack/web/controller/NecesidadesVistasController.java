@@ -135,7 +135,7 @@ public class NecesidadesVistasController implements WithSimplePersistenceUnit {
                 c ->
                     Vistas.opcion(
                         c.name(),
-                        Vistas.nombreCategoria(c),
+                        Formato.nombreCategoria(c),
                         c.name().equals(datos.get("categoria"))))
             .toList());
     modelo.put(
@@ -175,7 +175,7 @@ public class NecesidadesVistasController implements WithSimplePersistenceUnit {
     }
 
     public String getCategoria() {
-      return Vistas.nombreCategoria(necesidad.getSubcategoria().getCategoria());
+      return Formato.nombreCategoria(necesidad.getSubcategoria().getCategoria());
     }
 
     public String getDescripcion() {

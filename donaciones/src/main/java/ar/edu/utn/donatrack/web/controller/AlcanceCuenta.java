@@ -14,7 +14,7 @@ import java.util.List;
  * recurso ({@code /notificaciones}, {@code /seguimiento}): el rol no está en la URL, sale de la
  * sesión y elige el alcance. Así el handler no se llena de {@code if (rol)}.
  */
-interface Alcance {
+interface AlcanceCuenta {
   /** Las donaciones que le tocan: las que donó o las que tiene asignadas su entidad. */
   List<Donacion> donaciones();
 
@@ -34,7 +34,7 @@ interface Alcance {
       this.bandeja = bandeja;
     }
 
-    Alcance de(Usuario usuario) {
+    AlcanceCuenta de(Usuario usuario) {
       if (usuario.hasRole(Role.DONANTE)) {
         return new DeDonante(usuario);
       }
@@ -44,7 +44,7 @@ interface Alcance {
       throw new ForbiddenResponse("Esta sección es para personas donantes y entidades.");
     }
 
-    private final class DeDonante implements Alcance {
+    private final class DeDonante implements AlcanceCuenta {
       private final Usuario usuario;
 
       DeDonante(Usuario usuario) {
@@ -67,7 +67,7 @@ interface Alcance {
       }
     }
 
-    private final class DeEntidad implements Alcance {
+    private final class DeEntidad implements AlcanceCuenta {
       private final Usuario usuario;
 
       DeEntidad(Usuario usuario) {

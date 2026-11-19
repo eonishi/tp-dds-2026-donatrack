@@ -42,7 +42,7 @@ import ar.edu.utn.donatrack.web.controller.PaginasDeError;
 import ar.edu.utn.donatrack.web.controller.PaginasPublicasController;
 import ar.edu.utn.donatrack.web.controller.RecepcionesController;
 import ar.edu.utn.donatrack.web.controller.RegistroController;
-import ar.edu.utn.donatrack.web.controller.VistasPorRol;
+import ar.edu.utn.donatrack.web.controller.RutasWeb;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.Javalin;
 import io.javalin.config.SizeUnit;
@@ -138,8 +138,8 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
     RecepcionesController recepciones =
         new RecepcionesController(donaciones, fotos, notificaciones);
     ImportadorDonantes importador = new ImportadorDonantes(authService, clock);
-    VistasPorRol vistasPorRol =
-        new VistasPorRol(
+    RutasWeb rutasWeb =
+        new RutasWeb(
             donaciones,
             donantes,
             cargaDonacion,
@@ -197,7 +197,7 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
                     paginasPublicas.routes();
                     registroController.routes();
                     recepciones.routes();
-                    vistasPorRol.routes();
+                    rutasWeb.routes();
                     activacion.routes();
                     adminDonantes.routes();
                     adminEntidades.routes();
