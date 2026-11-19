@@ -1,12 +1,6 @@
 package ar.edu.utn.donatrack.app;
 
-import ar.edu.utn.donatrack.api.controller.DonacionController;
-import ar.edu.utn.donatrack.api.controller.DonanteController;
-import ar.edu.utn.donatrack.api.controller.EntidadController;
-import ar.edu.utn.donatrack.api.controller.MatchmakingController;
-import ar.edu.utn.donatrack.api.controller.NecesidadController;
-import ar.edu.utn.donatrack.api.controller.SubcategoriasController;
-import ar.edu.utn.donatrack.api.controller.UsuarioController;
+import ar.edu.utn.donatrack.api.RutasApi;
 import ar.edu.utn.donatrack.api.error.ApiExceptionHandler;
 import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
 import ar.edu.utn.donatrack.domain.bienes.SubcategoriasRepository;
@@ -14,10 +8,7 @@ import ar.edu.utn.donatrack.domain.donaciones.AdministracionDonaciones;
 import ar.edu.utn.donatrack.domain.donaciones.CargaDonacion;
 import ar.edu.utn.donatrack.domain.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.domain.donantes.DonantesRepository;
-import ar.edu.utn.donatrack.domain.fotos.AlmacenFotos;
 import ar.edu.utn.donatrack.domain.fotos.AlmacenFotosDesdeEntorno;
-import ar.edu.utn.donatrack.domain.fotos.AlmacenFotosLocal;
-import ar.edu.utn.donatrack.domain.fotos.FotosRecepcion;
 import ar.edu.utn.donatrack.domain.importacion.ImportadorDonantes;
 import ar.edu.utn.donatrack.domain.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.domain.notificaciones.NotificadorDesdeEntorno;
@@ -30,19 +21,11 @@ import ar.edu.utn.donatrack.domain.propuestas.matchmaking.AlgoritmoPrioridadSubA
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamionesGraphql;
 import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
-import ar.edu.utn.donatrack.security.AuthController;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
 import ar.edu.utn.donatrack.web.HandlebarsRenderer;
 import ar.edu.utn.donatrack.web.PaginasDeError;
 import ar.edu.utn.donatrack.web.RutasWeb;
-import ar.edu.utn.donatrack.web.admin.AdminDonantesController;
-import ar.edu.utn.donatrack.web.admin.AdminEntidadesController;
-import ar.edu.utn.donatrack.web.publico.ActivacionController;
-import ar.edu.utn.donatrack.web.publico.FotosLocalesController;
-import ar.edu.utn.donatrack.web.publico.PaginasPublicasController;
-import ar.edu.utn.donatrack.web.publico.RegistroController;
-import ar.edu.utn.donatrack.web.recepciones.RecepcionesController;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.Javalin;
 import io.javalin.config.SizeUnit;
@@ -102,68 +85,47 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
     AdministracionDonaciones administracionDonaciones =
         new AdministracionDonaciones(donaciones, propuestas, notificaciones);
     CargaDonacion cargaDonacion = new CargaDonacion(donaciones);
-
-    DonanteController donanteController =
-        new DonanteController(donantes, donaciones, notificaciones);
-    EntidadController entidadController = new EntidadController(entidades, donaciones);
-    NecesidadController necesidadController = new NecesidadController(entidades, subcategorias);
-    DonacionController donacionController =
-        new DonacionController(
-            donaciones,
-            donantes,
-            propuestas,
-            cargaDonacion,
-            administracionDonaciones,
-            subcategorias,
-            posicionesCamiones);
-    SubcategoriasController subcategoriasController = new SubcategoriasController(subcategorias);
-
-    ServicioMatchmakingDonaciones matchmakingDomain =
+    ServicioMatchmakingDonaciones matchmaking =
         new ServicioMatchmakingDonaciones(
             donaciones,
             entidades,
             propuestas,
             List.of(new AlgoritmoCompatibilidadSemantica(), new AlgoritmoPrioridadSubAtendidos()));
-    MatchmakingController matchmakingController =
-        new MatchmakingController(matchmakingDomain, donaciones, entidades, notificaciones, clock);
     AuthService authService = new AuthService();
-    AuthController authController = new AuthController(authService);
-    UsuarioController usuarioController = new UsuarioController(authService, donantes, entidades);
-    PaginasPublicasController paginasPublicas =
-        new PaginasPublicasController(authService, donaciones);
-    RegistroController registroController =
-        new RegistroController(authService, donantes, entidades, notificaciones);
-    AlmacenFotos almacenFotos = AlmacenFotosDesdeEntorno.crear();
-    FotosRecepcion fotos = new FotosRecepcion(almacenFotos);
-    RecepcionesController recepciones =
-        new RecepcionesController(donaciones, fotos, notificaciones);
     ImportadorDonantes importador = new ImportadorDonantes(authService, clock);
+
+    RutasApi rutasApi =
+        new RutasApi(
+            donaciones,
+            donantes,
+            entidades,
+            subcategorias,
+            propuestas,
+            cargaDonacion,
+            administracionDonaciones,
+            matchmaking,
+            notificaciones,
+            posicionesCamiones,
+            authService,
+            clock);
     RutasWeb rutasWeb =
         new RutasWeb(
+            authService,
             donaciones,
             donantes,
             cargaDonacion,
             entidades,
             subcategorias,
             propuestas,
-            matchmakingDomain,
+            matchmaking,
             notificaciones,
             administracionDonaciones,
-            fotos,
+            AlmacenFotosDesdeEntorno.crear(),
             new BandejaNotificacionesRepository(clock),
             posicionesCamiones,
             externos.flota(),
             importador,
             clock);
-    ActivacionController activacion = new ActivacionController(authService, donantes);
-    AdminEntidadesController adminEntidades = new AdminEntidadesController(authService, entidades);
-    AdminDonantesController adminDonantes =
-        new AdminDonantesController(
-            authService,
-            donantes,
-            donaciones,
-            new BandejaNotificacionesRepository(clock),
-            notificaciones);
 
     Javalin app =
         Javalin.create(
@@ -182,28 +144,8 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
               config.jetty.multipartConfig.maxInMemoryFileSize(1, SizeUnit.MB);
               config.router.apiBuilder(
                   () -> {
-                    io.javalin.apibuilder.ApiBuilder.path(
-                        "/api/v1",
-                        () -> {
-                          donanteController.routes();
-                          entidadController.routes();
-                          necesidadController.routes();
-                          donacionController.routes();
-                          subcategoriasController.routes();
-                          matchmakingController.routes();
-                          usuarioController.routes();
-                        });
-                    authController.routes();
-                    paginasPublicas.routes();
-                    registroController.routes();
-                    recepciones.routes();
+                    rutasApi.routes();
                     rutasWeb.routes();
-                    activacion.routes();
-                    adminDonantes.routes();
-                    adminEntidades.routes();
-                    if (almacenFotos instanceof AlmacenFotosLocal local) {
-                      new FotosLocalesController(local).routes();
-                    }
                   });
             });
 
