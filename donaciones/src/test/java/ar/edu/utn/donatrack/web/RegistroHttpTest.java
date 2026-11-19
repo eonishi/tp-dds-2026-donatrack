@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.utn.donatrack.app.DonaTrackServidor;
-import ar.edu.utn.donatrack.app.ServiciosExternos;
 import ar.edu.utn.donatrack.domain.donantes.Canal;
 import ar.edu.utn.donatrack.domain.donantes.PersonaHumana;
 import ar.edu.utn.donatrack.domain.donantes.PersonajeJuridica;
@@ -18,7 +16,6 @@ import ar.edu.utn.donatrack.domain.notificaciones.ServicioNotificaciones;
 import ar.edu.utn.donatrack.security.Usuario;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.BaseDePrueba;
-import ar.edu.utn.donatrack.testsupport.FlotaEnMemoria;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
@@ -34,7 +31,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,7 +53,7 @@ class RegistroHttpTest implements WithSimplePersistenceUnit {
     Clock clock = Clock.systemUTC();
     bandeja = new BandejaNotificacionesRepository(clock);
     app =
-        DonaTrackServidor.create(
+        ApiDePrueba.crear(
                 clock,
                 new ServicioNotificaciones(
                     new NotificadorPorCanal(
@@ -66,11 +62,7 @@ class RegistroHttpTest implements WithSimplePersistenceUnit {
                         (destinatario, mensaje) -> registrar(Canal.SMS, destinatario, mensaje),
                         (destinatario, mensaje) ->
                             registrar(Canal.WHATSAPP, destinatario, mensaje)),
-                    bandeja),
-                new ServiciosExternos(
-                    patente -> Optional.empty(),
-                    new FlotaEnMemoria(),
-                    direccion -> Optional.of(ApiDePrueba.UBICACION)))
+                    bandeja))
             .start(0);
     baseUrl = "http://localhost:" + app.port();
   }

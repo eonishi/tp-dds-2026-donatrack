@@ -20,8 +20,4 @@ public record ServiciosExternos(
         FlotaLogisticaGraphql.desdeEntorno(),
         GeocodificadorNominatim.desdeEntorno());
   }
-
-  public ServiciosExternos conPosiciones(PosicionesCamiones otras) {
-    return new ServiciosExternos(otras, flota, geocodificador);
-  }
 }

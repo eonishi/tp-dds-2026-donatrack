@@ -19,7 +19,6 @@ import ar.edu.utn.donatrack.domain.propuestas.ServicioMatchmakingDonaciones;
 import ar.edu.utn.donatrack.domain.propuestas.matchmaking.AlgoritmoCompatibilidadSemantica;
 import ar.edu.utn.donatrack.domain.propuestas.matchmaking.AlgoritmoPrioridadSubAtendidos;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
-import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamionesGraphql;
 import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
@@ -40,38 +39,23 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
 
   private DonaTrackServidor() {}
 
+  /** Servidor de producción: el reloj del sistema y los servicios configurados en el entorno. */
   public static Javalin create() {
-    return create(Clock.systemUTC());
-  }
-
-  public static Javalin create(Clock clock) {
-    return create(clock, notificacionesDesdeEntorno(), PosicionesCamionesGraphql.desdeEntorno());
-  }
-
-  public static Javalin create(Clock clock, ServicioNotificaciones notificaciones) {
-    return create(clock, notificaciones, ServiciosExternos.desdeEntorno());
-  }
-
-  /** Permite reemplazar la consulta a logística, por ejemplo en las pruebas. */
-  public static Javalin create(Clock clock, PosicionesCamiones posicionesCamiones) {
-    return create(clock, notificacionesDesdeEntorno(), posicionesCamiones);
-  }
-
-  public static Javalin create(
-      Clock clock, ServicioNotificaciones notificaciones, PosicionesCamiones posicionesCamiones) {
+    Clock clock = Clock.systemUTC();
     return create(
-        clock, notificaciones, ServiciosExternos.desdeEntorno().conPosiciones(posicionesCamiones));
+        clock,
+        new ServicioNotificaciones(
+            NotificadorDesdeEntorno.crear(), new BandejaNotificacionesRepository(clock)),
+        ServiciosExternos.desdeEntorno());
   }
 
+  /**
+   * Servidor con todas sus dependencias externas provistas por quien lo crea, por ejemplo dobles en
+   * las pruebas.
+   */
   public static Javalin create(
       Clock clock, ServicioNotificaciones notificaciones, ServiciosExternos externos) {
     return new DonaTrackServidor().build(clock, notificaciones, externos);
-  }
-
-  private static ServicioNotificaciones notificacionesDesdeEntorno() {
-    return new ServicioNotificaciones(
-        NotificadorDesdeEntorno.crear(),
-        new BandejaNotificacionesRepository(Clock.systemDefaultZone()));
   }
 
   private Javalin build(

@@ -38,9 +38,18 @@ public final class ApiDePrueba {
   public static Javalin crear(
       Clock clock, PosicionesCamiones posicionesCamiones, FlotaEnMemoria flota) {
     return DonaTrackServidor.create(
-        clock,
-        notificacionesDescartadas(clock),
-        new ServiciosExternos(posicionesCamiones, flota, direccion -> Optional.of(UBICACION)));
+        clock, notificacionesDescartadas(clock), externos(posicionesCamiones, flota));
+  }
+
+  /** Para las pruebas que observan las notificaciones enviadas. */
+  public static Javalin crear(Clock clock, ServicioNotificaciones notificaciones) {
+    return DonaTrackServidor.create(
+        clock, notificaciones, externos(patente -> Optional.empty(), new FlotaEnMemoria()));
+  }
+
+  private static ServiciosExternos externos(
+      PosicionesCamiones posicionesCamiones, FlotaEnMemoria flota) {
+    return new ServiciosExternos(posicionesCamiones, flota, direccion -> Optional.of(UBICACION));
   }
 
   private static ServicioNotificaciones notificacionesDescartadas(Clock clock) {

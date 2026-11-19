@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.utn.donatrack.app.DonaTrackServidor;
 import ar.edu.utn.donatrack.domain.bienes.Categoria;
 import ar.edu.utn.donatrack.domain.bienes.SubCategoria;
 import ar.edu.utn.donatrack.domain.donaciones.Donacion;
@@ -12,6 +11,7 @@ import ar.edu.utn.donatrack.domain.donaciones.EstadoDonacion;
 import ar.edu.utn.donatrack.domain.notificaciones.NotificadorPorCanal;
 import ar.edu.utn.donatrack.domain.notificaciones.ResultadoEnvio;
 import ar.edu.utn.donatrack.domain.notificaciones.ServicioNotificaciones;
+import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.BaseDePrueba;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -61,7 +61,7 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
               return ResultadoEnvio.aceptado();
             });
     ServicioNotificaciones notificaciones = new ServicioNotificaciones(notificador);
-    app = DonaTrackServidor.create(clock, notificaciones).start(0);
+    app = ApiDePrueba.crear(clock, notificaciones).start(0);
     baseUrl = "http://localhost:" + app.port();
     sessionCookie = iniciarSesionComoAdmin();
   }
@@ -204,7 +204,7 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
             });
     ServicioNotificaciones notificaciones = new ServicioNotificaciones(notificador);
     Clock clock = Clock.fixed(Instant.parse("2026-09-11T12:00:00Z"), ZoneOffset.UTC);
-    app = DonaTrackServidor.create(clock, notificaciones).start(0);
+    app = ApiDePrueba.crear(clock, notificaciones).start(0);
     baseUrl = "http://localhost:" + app.port();
     // Las sesiones viven en memoria: la app nueva no conoce la cookie de la anterior.
     sessionCookie = iniciarSesionComoAdmin();
