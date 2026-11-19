@@ -25,11 +25,13 @@ import org.junit.jupiter.api.Test;
 
 class DemoDatasetTest implements WithSimplePersistenceUnit {
   private final AuthService auth = new AuthService();
-  private final DemoDataset dataset = new DemoDataset();
+  private final DemoDataset dataset = new DemoDataset(Map.of("DONATRACK_DEMO_DATA", "true"));
 
   @Test
   void disabledByDefault() {
-    dataset.initialize(Map.of(), auth, Clock.systemUTC());
+    DemoDataset deshabilitado = new DemoDataset(Map.of());
+    assertFalse(deshabilitado.estaHabilitado());
+    deshabilitado.initialize(auth, Clock.systemUTC());
     assertNull(find(DemoDatasetVersion.class, DemoDataset.VERSION));
     assertTrue(DemoDataset.EMAILS.stream().noneMatch(auth::existeUsuario));
   }
@@ -226,7 +228,8 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
   }
 
   private void seed() {
-    dataset.initialize(Map.of("DONATRACK_DEMO_DATA", "true"), auth, Clock.systemUTC());
+    assertTrue(dataset.estaHabilitado());
+    dataset.initialize(auth, Clock.systemUTC());
   }
 
   @AfterEach

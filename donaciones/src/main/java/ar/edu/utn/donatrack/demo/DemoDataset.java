@@ -35,19 +35,51 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Opt-in, atomic demo fixtures; never sends notifications or invokes another service. */
+/**
+ * Opt-in, atomic demo fixtures; never sends notifications or invokes another service.
+ *
+ * <p>Como {@code ConfiguracionBase}, se configura solo desde el entorno: la única instancia lee
+ * {@code DONATRACK_DEMO_DATA} una vez y expone si los datos demo están habilitados.
+ */
 public final class DemoDataset implements WithSimplePersistenceUnit {
   public static final String VERSION = "donations-demo-v1";
   public static final String VIEWS_VERSION = "donations-demo-views-v2";
   public static final String PASSWORD = "Demo12345!";
-  public static final List<String> EMAILS =
+
+  /** A demo account as shown on the login page: who it plays and how to sign in. */
+  public record CuentaDemo(String rol, String email) {}
+
+  /** Order matters: the seed links each index to its role (admin, human, legal, entity). */
+  public static final List<CuentaDemo> CUENTAS =
       List.of(
-          "demo.admin@example.test", "demo.humana@example.test",
-          "demo.juridica@example.test", "demo.entidad@example.test");
+          new CuentaDemo("Administrador", "demo.admin@example.test"),
+          new CuentaDemo("Donante humano", "demo.humana@example.test"),
+          new CuentaDemo("Donante jurídico", "demo.juridica@example.test"),
+          new CuentaDemo("Entidad beneficiaria", "demo.entidad@example.test"));
+
+  public static final List<String> EMAILS = CUENTAS.stream().map(CuentaDemo::email).toList();
+
+  private static final DemoDataset INSTANCIA = new DemoDataset(System.getenv());
+
+  private final boolean habilitado;
+
+  DemoDataset(Map<String, String> entorno) {
+    this.habilitado = "true".equalsIgnoreCase(entorno.get("DONATRACK_DEMO_DATA"));
+  }
+
+  /** La instancia configurada por el entorno del proceso. */
+  public static DemoDataset instancia() {
+    return INSTANCIA;
+  }
+
+  /** Si {@code DONATRACK_DEMO_DATA=true}: se cargan los datos y el login muestra sus cuentas. */
+  public boolean estaHabilitado() {
+    return habilitado;
+  }
 
   /** Initializes versioned demo records only when explicitly enabled in the environment. */
-  public void initialize(Map<String, String> environment, AuthService auth, Clock clock) {
-    if (!"true".equalsIgnoreCase(environment.get("DONATRACK_DEMO_DATA"))) {
+  public void initialize(AuthService auth, Clock clock) {
+    if (!habilitado) {
       return;
     }
     withTransaction(
