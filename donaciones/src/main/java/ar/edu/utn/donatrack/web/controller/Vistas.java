@@ -3,6 +3,7 @@ package ar.edu.utn.donatrack.web.controller;
 import ar.edu.utn.donatrack.bienes.Bien;
 import ar.edu.utn.donatrack.bienes.Categoria;
 import ar.edu.utn.donatrack.donaciones.Donacion;
+import ar.edu.utn.donatrack.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.donaciones.EstadoDonacion;
 import ar.edu.utn.donatrack.donaciones.HistorialEstado;
 import ar.edu.utn.donatrack.donantes.Donante;
@@ -13,6 +14,7 @@ import ar.edu.utn.donatrack.notificaciones.BandejaNotificacionesRepository;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
 import ar.edu.utn.donatrack.security.Usuario;
 import io.javalin.http.Context;
+import io.javalin.http.NotFoundResponse;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -22,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Ayudas comunes de los controllers de vistas: sesión, modelo base y formatos para mostrar. */
 final class Vistas {
@@ -88,6 +91,24 @@ final class Vistas {
     Map<String, Object> modelo = new HashMap<>();
     modelo.put("usuario", usuario);
     return modelo;
+  }
+
+  /** Deja en el modelo el aviso que corresponde al {@code ?ok=} del redirect, si hay uno. */
+  static void aviso(Context ctx, Map<String, String> avisos, Map<String, Object> modelo) {
+    Optional.ofNullable(ctx.queryParam("ok"))
+        .map(avisos::get)
+        .ifPresent(aviso -> modelo.put("flash", aviso));
+  }
+
+  /** La donación del {@code {id}} de la ruta; 404 si el id no es válido o no existe. */
+  static Donacion donacionDeRuta(Context ctx, DonacionesRepository donaciones) {
+    try {
+      return donaciones
+          .findById(UUID.fromString(ctx.pathParam("id")))
+          .orElseThrow(NotFoundResponse::new);
+    } catch (IllegalArgumentException e) {
+      throw new NotFoundResponse();
+    }
   }
 
   /** "3 kilogramos de Arroz". */

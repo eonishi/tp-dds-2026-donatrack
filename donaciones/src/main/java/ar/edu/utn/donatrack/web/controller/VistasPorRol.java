@@ -22,7 +22,10 @@ public final class VistasPorRol {
   private final CargaDonacionesVistasController cargaDonaciones;
   private final DonacionesVistasController donacionesVistas;
   private final NecesidadesVistasController necesidades;
-  private final AdminVistasController admin;
+  private final VencidasController vencidas;
+  private final AsignacionesController asignaciones;
+  private final CamionesController camiones;
+  private final ImportacionesController importaciones;
   private final CatalogoVistasController catalogo;
   private final LogisticaVistasController logistica;
 
@@ -57,16 +60,12 @@ public final class VistasPorRol {
     this.necesidades = new NecesidadesVistasController(entidades, subcategorias);
     this.catalogo = new CatalogoVistasController(subcategorias);
     this.logistica = new LogisticaVistasController(flota);
-    this.admin =
-        new AdminVistasController(
-            donaciones,
-            entidades,
-            propuestas,
-            matchmaking,
-            notificaciones,
-            flota,
-            importador,
-            clock);
+    this.vencidas = new VencidasController(donaciones, propuestas, clock);
+    this.asignaciones =
+        new AsignacionesController(
+            donaciones, entidades, propuestas, matchmaking, notificaciones, clock);
+    this.camiones = new CamionesController(flota);
+    this.importaciones = new ImportacionesController(importador);
   }
 
   public void routes() {
@@ -75,7 +74,10 @@ public final class VistasPorRol {
     cargaDonaciones.routes();
     donacionesVistas.routes();
     necesidades.routes();
-    admin.routes();
+    vencidas.routes();
+    asignaciones.routes();
+    camiones.routes();
+    importaciones.routes();
     catalogo.routes();
     logistica.routes();
   }

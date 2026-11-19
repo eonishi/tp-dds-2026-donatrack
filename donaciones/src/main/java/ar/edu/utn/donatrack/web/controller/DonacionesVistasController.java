@@ -110,7 +110,7 @@ public class DonacionesVistasController {
             .toList();
 
     Map<String, Object> modelo = Vistas.modelo(usuario);
-    aviso(ctx, AVISOS_LISTADO, modelo);
+    Vistas.aviso(ctx, AVISOS_LISTADO, modelo);
     modelo.put("vista", alcance.vista());
     modelo.put("donaciones", filtradas);
     modelo.put("total", todas.size());
@@ -147,7 +147,7 @@ public class DonacionesVistasController {
     Donacion donacion = alcances.visible(alcance, ctx.pathParam("id"));
 
     Map<String, Object> modelo = modeloDetalle(usuario, alcance, donacion, Cargado.VACIO);
-    aviso(ctx, AVISOS_DETALLE, modelo);
+    Vistas.aviso(ctx, AVISOS_DETALLE, modelo);
     ctx.render("donacion", modelo);
   }
 
@@ -270,12 +270,6 @@ public class DonacionesVistasController {
     Map<String, Object> modelo = modeloDetalle(usuario, alcance, donacion, cargado);
     modelo.put("error", error);
     ctx.status(400).render("donacion", modelo);
-  }
-
-  private static void aviso(Context ctx, Map<String, String> avisos, Map<String, Object> modelo) {
-    Optional.ofNullable(ctx.queryParam("ok"))
-        .map(avisos::get)
-        .ifPresent(aviso -> modelo.put("flash", aviso));
   }
 
   private static String texto(String valor) {
