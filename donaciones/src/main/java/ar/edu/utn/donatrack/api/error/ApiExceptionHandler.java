@@ -4,6 +4,8 @@ import ar.edu.utn.donatrack.domain.donantes.DocumentoEnUso;
 import ar.edu.utn.donatrack.domain.donantes.DonantesRepository;
 import ar.edu.utn.donatrack.web.PaginasDeError;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.exc.StreamReadException;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.Context;
@@ -25,16 +27,21 @@ public final class ApiExceptionHandler {
                 clock,
                 new ApiException(
                     400, "MALFORMED_REQUEST", "El cuerpo o los parámetros son inválidos.")));
-    // Javalin deja pasar el error de Jackson de bodyAsClass (JSON mal formado o un campo
-    // desconocido): es un cuerpo inválido, no un error interno.
+    // Javalin deja pasar el error de Jackson de bodyAsClass (JSON mal formado o incompleto, un campo
+    // desconocido o de otro tipo): es un cuerpo inválido, no un error interno. Al leer un arreglo,
+    // Jackson envuelve el error del elemento en un JsonMappingException genérico (por ejemplo un
+    // JsonEOFException para "[{"), así que se mira la cadena de causas. Un error al serializar la
+    // respuesta no tiene causas de lectura y sigue siendo un 500.
     app.exception(
         JsonProcessingException.class,
         (exception, ctx) ->
             write(
                 ctx,
                 clock,
-                new ApiException(
-                    400, "MALFORMED_REQUEST", "El cuerpo o los parámetros son inválidos.")));
+                esErrorDeLectura(exception)
+                    ? new ApiException(
+                        400, "MALFORMED_REQUEST", "El cuerpo o los parámetros son inválidos.")
+                    : errorInterno()));
     app.exception(
         IllegalArgumentException.class,
         (exception, ctx) ->
@@ -77,6 +84,15 @@ public final class ApiExceptionHandler {
                 new ApiException(405, "METHOD_NOT_ALLOWED", "El método HTTP no está permitido."));
           }
         });
+  }
+
+  private static boolean esErrorDeLectura(Throwable exception) {
+    for (Throwable causa = exception; causa != null; causa = causa.getCause()) {
+      if (causa instanceof StreamReadException || causa instanceof MismatchedInputException) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static ApiException errorInterno() {

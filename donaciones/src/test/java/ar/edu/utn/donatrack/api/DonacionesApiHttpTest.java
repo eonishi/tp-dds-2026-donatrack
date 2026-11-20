@@ -653,6 +653,30 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
   }
 
   @Test
+  void transicionMasivaConJsonMalFormadoRespondeBadRequest() throws Exception {
+    HttpResponse<String> respuesta = request("PATCH", "/api/v1/donaciones/estado", "[{");
+
+    assertEquals(400, respuesta.statusCode(), respuesta.body());
+    assertEquals("MALFORMED_REQUEST", json(respuesta).get("code").asText(), respuesta.body());
+  }
+
+  @Test
+  void transicionMasivaConUnCampoDeOtroTipoRespondeBadRequest() throws Exception {
+    HttpResponse<String> respuesta =
+        request(
+            "PATCH",
+            "/api/v1/donaciones/estado",
+            "[{\"idDonacion\":\"no-es-un-uuid\",\"estado\":\"ENTREGADA\"}]");
+
+    assertEquals(400, respuesta.statusCode(), respuesta.body());
+    assertEquals("MALFORMED_REQUEST", json(respuesta).get("code").asText(), respuesta.body());
+    assertEquals(
+        "El cuerpo o los parámetros son inválidos.",
+        json(respuesta).get("message").asText(),
+        respuesta.body());
+  }
+
+  @Test
   void cargaUnaDonacionLaSegmentaYDevuelveLasDonacionesCreadas() throws Exception {
     UUID donanteId = crearDonante();
 
