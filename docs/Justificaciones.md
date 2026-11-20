@@ -60,7 +60,7 @@ Así la interfaz usa el mismo dominio que la API, sin duplicar reglas, y la sesi
 * Se retiraron los endpoints REST equivalentes (`/logistica/camiones`, `/logistica/rutas`, `/logistica/repartidores` y `/logistica/camiones/{patente}/posicion`): no quedan dos contratos vivos.
 * Siguen por HTTP, de forma explícita:
   * `POST /logistica/login` y `/logistica/logout`: la sesión del repartidor no es una operación del dominio y su respuesta (el token) la consume la aplicación antes de poder usar GraphQL.
-  * `POST /logistica/planificacion/callback`: su contrato lo define el planificador externo, no nosotros.
+  * `POST /logistica/planificacion/callback`: lo llama el planificador externo, que es un componente hipotético sin contrato propio; el formato del lote y del resultado lo definimos nosotros (ver `docs/Contrato-microservicios-donacion-logistica.md`, "Contrato con el planificador externo").
 * Las llamadas de logística **hacia** donaciones (`DonacionesRemotasImpl`) siguen en REST: el requerimiento habla de las comunicaciones con el servicio extraído (logística), y donaciones no lo es.
 
 **Consecuencias:**
