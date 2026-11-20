@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayOutputStream;
 import java.net.http.HttpClient;
@@ -38,8 +39,34 @@ class DonacionesRemotasImplTest {
     assertEquals("http://donaciones/api/v1/donaciones/estado", request.getValue().uri().toString());
     String body = body(request.getValue());
     assertTrue(body.contains("\"idCamion\":\"AB123CD\""));
+    assertTrue(body.contains("\"estado\":\"EN_TRASLADO\""), body);
+    assertFalse(body.contains("nuevoEstado"), body);
     assertFalse(body.contains("https://mapa.donatrack.org"));
     assertFalse(request.getValue().uri().toString().contains("/api/donaciones/"));
+  }
+
+  @Test
+  void listaParaEntregarEnviaElCampoEstadoSinCamion() throws Exception {
+    HttpClient client = mock(HttpClient.class);
+    HttpResponse<String> response = mock(HttpResponse.class);
+    doReturn(200).when(response).statusCode();
+    doReturn("").when(response).body();
+    ArgumentCaptor<HttpRequest> request = ArgumentCaptor.forClass(HttpRequest.class);
+    doReturn(response).when(client).send(request.capture(), any());
+    DonacionesRemotasImpl remotas =
+        new DonacionesRemotasImpl("http://donaciones", "api-key", client, new ObjectMapper());
+
+    remotas.notificarListaParaEntregar(
+        List.of(UUID.fromString("11111111-1111-1111-1111-111111111111")));
+
+    assertEquals("http://donaciones/api/v1/donaciones/estado", request.getValue().uri().toString());
+    assertEquals("PATCH", request.getValue().method());
+    JsonNode payload = new ObjectMapper().readTree(body(request.getValue()));
+    assertEquals(1, payload.size());
+    assertEquals("11111111-1111-1111-1111-111111111111", payload.get(0).get("idDonacion").asText());
+    assertEquals("LISTA_PARA_ENTREGAR", payload.get(0).get("estado").asText());
+    assertFalse(payload.get(0).has("nuevoEstado"));
+    assertFalse(payload.get(0).has("idCamion"));
   }
 
   private String body(HttpRequest request) {

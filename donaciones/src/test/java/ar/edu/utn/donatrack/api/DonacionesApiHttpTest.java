@@ -599,13 +599,56 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
         request(
             "PATCH",
             "/api/v1/donaciones/estado",
-            "[{\"idDonacion\":\"" + donacionId + "\",\"nuevoEstado\":\"ASIGNACION_REALIZADA\"}]");
+            "[{\"idDonacion\":\"" + donacionId + "\",\"estado\":\"ASIGNACION_REALIZADA\"}]");
 
     assertEquals(400, respuesta.statusCode(), respuesta.body());
     assertEquals("BAD_REQUEST", json(respuesta).get("code").asText());
     assertEquals("Estado no permitido.", json(respuesta).get("message").asText());
     assertEquals(
         "EN_DEPOSITO",
+        json(request("GET", "/api/v1/donaciones/" + donacionId, null)).get("estado").asText());
+  }
+
+  @Test
+  void transicionMasivaConEstadoCambiaElEstado() throws Exception {
+    UUID donanteId = crearDonante();
+    long entidadId = crearEntidad("Hogar Masivo Estado");
+    crearNecesidad(entidadId, "Lentejas");
+    UUID donacionId = crearDonacion(donanteId, "Lentejas");
+    asignarDesdePropuesta(donacionId, entidadId);
+
+    HttpResponse<String> respuesta =
+        request(
+            "PATCH",
+            "/api/v1/donaciones/estado",
+            "[{\"idDonacion\":\"" + donacionId + "\",\"estado\":\"LISTA_PARA_ENTREGAR\"}]");
+
+    assertEquals(200, respuesta.statusCode(), respuesta.body());
+    assertEquals(
+        "LISTA_PARA_ENTREGAR",
+        json(request("GET", "/api/v1/donaciones/" + donacionId, null)).get("estado").asText());
+  }
+
+  @Test
+  void transicionMasivaConNuevoEstadoRespondeBadRequestYNoCambiaElEstado() throws Exception {
+    UUID donanteId = crearDonante();
+    long entidadId = crearEntidad("Hogar Masivo Viejo");
+    crearNecesidad(entidadId, "Garbanzos");
+    UUID donacionId = crearDonacion(donanteId, "Garbanzos");
+    asignarDesdePropuesta(donacionId, entidadId);
+
+    HttpResponse<String> respuesta =
+        request(
+            "PATCH",
+            "/api/v1/donaciones/estado",
+            "[{\"idDonacion\":\""
+                + donacionId
+                + "\",\"nuevoEstado\":\"LISTA_PARA_ENTREGAR\"}]");
+
+    assertEquals(400, respuesta.statusCode(), respuesta.body());
+    assertEquals("MALFORMED_REQUEST", json(respuesta).get("code").asText(), respuesta.body());
+    assertEquals(
+        "ASIGNACION_REALIZADA",
         json(request("GET", "/api/v1/donaciones/" + donacionId, null)).get("estado").asText());
   }
 
@@ -826,7 +869,7 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
             "/api/v1/donaciones/estado",
             "[{\"idDonacion\":\""
                 + donacionId
-                + "\",\"nuevoEstado\":\"EN_TRASLADO\",\"idCamion\":\"AB123CD\"}]");
+                + "\",\"estado\":\"EN_TRASLADO\",\"idCamion\":\"AB123CD\"}]");
 
     assertEquals(200, response.statusCode(), response.body());
     Donacion donacion =
@@ -857,10 +900,10 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
             "/api/v1/donaciones/estado",
             "[{\"idDonacion\":\""
                 + enTraslado
-                + "\",\"nuevoEstado\":\"ENTREGADA\"},"
+                + "\",\"estado\":\"ENTREGADA\"},"
                 + "{\"idDonacion\":\""
                 + enDeposito
-                + "\",\"nuevoEstado\":\"ENTREGADA\"}]");
+                + "\",\"estado\":\"ENTREGADA\"}]");
 
     assertEquals(409, response.statusCode(), response.body());
     assertEquals(List.of(), mensajesEnviados.subList(antes, mensajesEnviados.size()));
@@ -891,10 +934,10 @@ class DonacionesApiHttpTest implements WithSimplePersistenceUnit {
             "/api/v1/donaciones/estado",
             "[{\"idDonacion\":\""
                 + valida
-                + "\",\"nuevoEstado\":\"EN_TRASLADO\",\"idCamion\":\"AD789EF\"},"
+                + "\",\"estado\":\"EN_TRASLADO\",\"idCamion\":\"AD789EF\"},"
                 + "{\"idDonacion\":\""
                 + sinCamion
-                + "\",\"nuevoEstado\":\"EN_TRASLADO\",\"idCamion\":\" \"}]");
+                + "\",\"estado\":\"EN_TRASLADO\",\"idCamion\":\" \"}]");
 
     assertEquals(400, response.statusCode(), response.body());
     assertEquals("INVALID_ARGUMENT", json(response).get("code").asText(), response.body());

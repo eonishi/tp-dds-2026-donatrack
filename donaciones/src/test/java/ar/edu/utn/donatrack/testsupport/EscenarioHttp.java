@@ -163,13 +163,13 @@ public final class EscenarioHttp implements WithSimplePersistenceUnit {
     assertEquals(
         200,
         cambioMasivo(
-                "[{\"idDonacion\":\"" + donacion + "\",\"nuevoEstado\":\"LISTA_PARA_ENTREGAR\"}]")
+                "[{\"idDonacion\":\"" + donacion + "\",\"estado\":\"LISTA_PARA_ENTREGAR\"}]")
             .statusCode());
     HttpResponse<String> inicio =
         cambioMasivo(
             "[{\"idDonacion\":\""
                 + donacion
-                + "\",\"nuevoEstado\":\"EN_TRASLADO\",\"idCamion\":\""
+                + "\",\"estado\":\"EN_TRASLADO\",\"idCamion\":\""
                 + PATENTE
                 + "\"}]");
     assertEquals(200, inicio.statusCode(), inicio.body());

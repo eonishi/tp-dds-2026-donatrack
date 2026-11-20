@@ -300,7 +300,7 @@ public final class DonacionController implements WithSimplePersistenceUnit {
 
   public record TransicionMasivaRequest(
       @NotNull UUID idDonacion,
-      @NotNull EstadoDonacion nuevoEstado,
+      @NotNull EstadoDonacion estado,
       String justificacion,
       String idCamion) {}
 
@@ -316,7 +316,7 @@ public final class DonacionController implements WithSimplePersistenceUnit {
       DtoValidator.validate(req);
       transiciones.add(
           new Transicion(
-              buscar(req.idDonacion()), req.nuevoEstado(), req.idCamion(), req.justificacion()));
+              buscar(req.idDonacion()), req.estado(), req.idCamion(), req.justificacion()));
     }
 
     cambiarEstado(transiciones);

@@ -3,6 +3,7 @@ package ar.edu.utn.donatrack.api.error;
 import ar.edu.utn.donatrack.domain.donantes.DocumentoEnUso;
 import ar.edu.utn.donatrack.domain.donantes.DonantesRepository;
 import ar.edu.utn.donatrack.web.PaginasDeError;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.Context;
@@ -18,6 +19,16 @@ public final class ApiExceptionHandler {
     app.exception(ApiException.class, (exception, ctx) -> write(ctx, clock, exception));
     app.exception(
         BadRequestResponse.class,
+        (exception, ctx) ->
+            write(
+                ctx,
+                clock,
+                new ApiException(
+                    400, "MALFORMED_REQUEST", "El cuerpo o los parámetros son inválidos.")));
+    // Javalin deja pasar el error de Jackson de bodyAsClass (JSON mal formado o un campo
+    // desconocido): es un cuerpo inválido, no un error interno.
+    app.exception(
+        JsonProcessingException.class,
         (exception, ctx) ->
             write(
                 ctx,

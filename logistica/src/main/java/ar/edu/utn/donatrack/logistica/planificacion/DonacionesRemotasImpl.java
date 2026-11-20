@@ -85,7 +85,7 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
     actualizarMasivo(donaciones, "EN_TRASLADO", idCamion);
   }
 
-  private void actualizarMasivo(List<UUID> donaciones, String nuevoEstado, String idCamion) {
+  private void actualizarMasivo(List<UUID> donaciones, String estado, String idCamion) {
     if (donaciones.isEmpty()) {
       return;
     }
@@ -98,13 +98,13 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
                     return Map.of(
                         "idDonacion",
                         (Object) d.toString(),
-                        "nuevoEstado",
-                        (Object) nuevoEstado,
+                        "estado",
+                        (Object) estado,
                         "idCamion",
                         (Object) idCamion);
                   }
                   return Map.of(
-                      "idDonacion", (Object) d.toString(), "nuevoEstado", (Object) nuevoEstado);
+                      "idDonacion", (Object) d.toString(), "estado", (Object) estado);
                 })
             .toList();
 
