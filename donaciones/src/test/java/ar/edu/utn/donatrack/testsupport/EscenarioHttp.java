@@ -282,6 +282,22 @@ public final class EscenarioHttp implements WithSimplePersistenceUnit {
         HttpResponse.BodyHandlers.ofString());
   }
 
+  /** Un pedido como los de logística: sin sesión y con la clave interna. */
+  public HttpResponse<String> interno(String method, String path, String body)
+      throws IOException, InterruptedException {
+    return client.send(
+        HttpRequest.newBuilder(URI.create(baseUrl + path))
+            .header("Authorization", CLAVE_SERVICIO)
+            .header("Content-Type", "application/json")
+            .method(
+                method,
+                body == null
+                    ? HttpRequest.BodyPublishers.noBody()
+                    : HttpRequest.BodyPublishers.ofString(body))
+            .build(),
+        HttpResponse.BodyHandlers.ofString());
+  }
+
   public JsonNode leer(HttpResponse<String> response) throws IOException {
     return mapper.readTree(response.body());
   }

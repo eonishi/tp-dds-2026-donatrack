@@ -1,6 +1,7 @@
 package ar.edu.utn.donatrack.api.controller;
 
 import static ar.edu.utn.donatrack.api.mappers.ApiMapper.entidad;
+import static ar.edu.utn.donatrack.api.mappers.ApiMapper.ubicacion;
 import static io.javalin.apibuilder.ApiBuilder.delete;
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.path;
@@ -16,6 +17,7 @@ import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
 import ar.edu.utn.donatrack.domain.donaciones.DonacionesRepository;
 import ar.edu.utn.donatrack.domain.donantes.MedioDeContacto;
 import ar.edu.utn.donatrack.security.Role;
+import ar.edu.utn.donatrack.security.ServicioInterno;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.http.Context;
 import io.javalin.security.RouteRole;
@@ -31,6 +33,9 @@ public final class EntidadController implements WithSimplePersistenceUnit {
   }
 
   private static final RouteRole[] ADMIN_O_ENTIDAD = {Role.ADMIN, Role.BENEFICIARIO};
+  // Logística arma las rutas con la dirección y las coordenadas de la entidad, y nada más: entra
+  // con la clave interna solo a esta vista reducida.
+  private static final RouteRole[] UBICAN = {Role.ADMIN, ServicioInterno.LOGISTICA};
 
   public void routes() {
     path(
@@ -44,6 +49,7 @@ public final class EntidadController implements WithSimplePersistenceUnit {
                 get(this::obtener, ADMIN_O_ENTIDAD);
                 put(this::actualizar, ADMIN_O_ENTIDAD);
                 delete(this::eliminar, ADMIN_O_ENTIDAD);
+                get("/ubicacion", this::ubicacionDe, UBICAN);
               });
         });
   }
@@ -54,6 +60,11 @@ public final class EntidadController implements WithSimplePersistenceUnit {
 
   private void obtener(Context ctx) {
     ctx.json(response(buscar(entidadId(ctx, "id"))));
+  }
+
+  // GET /beneficiarias/{id}/ubicacion: id, dirección y coordenadas (null si no está ubicada).
+  private void ubicacionDe(Context ctx) {
+    ctx.json(ubicacion(buscar(entidadId(ctx, "id"))));
   }
 
   private void crear(Context ctx) {
