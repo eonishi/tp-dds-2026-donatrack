@@ -239,10 +239,14 @@ class DonacionesHttpTest {
       JsonNode entrega = entregas.get(0);
       assertEquals(arroz.toString(), entrega.get("donacion").asText());
       assertEquals(EscenarioHttp.PATENTE, entrega.get("camion").asText());
-      assertEquals(-34.62, entrega.get("latitud").asDouble());
+      assertEquals(-34.62, entrega.get("posicion").get("latitud").asDouble());
+      assertEquals(-58.44, entrega.get("posicion").get("longitud").asDouble());
       assertEquals("06/11/2026 10:15", entrega.get("actualizadaEn").asText());
       assertEquals("Comedor Los Pibes", entrega.get("entidad").asText());
-      assertEquals(ApiDePrueba.UBICACION.latitud(), entrega.get("destinoLatitud").asDouble());
+      assertEquals(
+          ApiDePrueba.UBICACION.latitud(), entrega.get("destino").get("latitud").asDouble());
+      assertEquals(
+          ApiDePrueba.UBICACION.longitud(), entrega.get("destino").get("longitud").asDouble());
     }
   }
 

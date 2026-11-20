@@ -62,8 +62,9 @@
           bloque.append(fotos);
           contenido.append(bloque);
         });
-        L.marker([m.latitud, m.longitud], { icon: icono('🎁', 'Entidad con entregas'), title: m.entidad, alt: m.entidad }).addTo(mapa).bindPopup(contenido, { maxWidth: 280 });
-        puntos.push([m.latitud, m.longitud]);
+        const punto = [m.ubicacion.latitud, m.ubicacion.longitud];
+        L.marker(punto, { icon: icono('🎁', 'Entidad con entregas'), title: m.entidad, alt: m.entidad }).addTo(mapa).bindPopup(contenido, { maxWidth: 280 });
+        puntos.push(punto);
       });
       ajustar(mapa, puntos);
       avisar(elemento, marcadores.length ? '' : 'Todavía no hay entregas para mostrar en el mapa.');
@@ -87,19 +88,22 @@
         capa.clearLayers();
         const puntos = [];
         entregas.forEach(e => {
-          if (e.latitud != null && e.longitud != null) {
+          // posicion y destino llegan completos ({latitud, longitud}) o null.
+          const camion = e.posicion && [e.posicion.latitud, e.posicion.longitud];
+          const destino = e.destino && [e.destino.latitud, e.destino.longitud];
+          if (camion) {
             const contenido = nodo('div');
             contenido.append(nodo('strong', `Camión ${e.camion}`));
             contenido.append(nodo('div', `Última ubicación: ${e.actualizadaEn || 'sin hora'}`, 'small'));
             contenido.append(nodo('div', `Lleva: ${e.bienes.join(', ')}`, 'small'));
             if (e.entidad) contenido.append(nodo('div', `Destino: ${e.entidad}`, 'small'));
-            L.marker([e.latitud, e.longitud], { icon: icono('🚚', 'Camión'), title: `Camión ${e.camion}`, alt: `Camión ${e.camion}` }).addTo(capa).bindPopup(contenido);
-            puntos.push([e.latitud, e.longitud]);
+            L.marker(camion, { icon: icono('🚚', 'Camión'), title: `Camión ${e.camion}`, alt: `Camión ${e.camion}` }).addTo(capa).bindPopup(contenido);
+            puntos.push(camion);
           }
-          if (e.destinoLatitud != null && e.destinoLongitud != null) {
-            L.marker([e.destinoLatitud, e.destinoLongitud], { icon: icono('🏠', 'Destino'), title: e.entidad, alt: e.entidad }).addTo(capa).bindPopup(nodo('div', `Destino: ${e.entidad}`));
-            puntos.push([e.destinoLatitud, e.destinoLongitud]);
-            if (e.latitud != null) L.polyline([[e.latitud, e.longitud], [e.destinoLatitud, e.destinoLongitud]], { color: '#2e8b3d', dashArray: '6 8', weight: 2 }).addTo(capa);
+          if (destino) {
+            L.marker(destino, { icon: icono('🏠', 'Destino'), title: e.entidad, alt: e.entidad }).addTo(capa).bindPopup(nodo('div', `Destino: ${e.entidad}`));
+            puntos.push(destino);
+            if (camion) L.polyline([camion, destino], { color: '#2e8b3d', dashArray: '6 8', weight: 2 }).addTo(capa);
           }
         });
         if (primeraVez) { ajustar(mapa, puntos); primeraVez = false; }

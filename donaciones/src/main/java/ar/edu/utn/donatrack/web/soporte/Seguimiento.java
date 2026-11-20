@@ -4,8 +4,8 @@ import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
 import ar.edu.utn.donatrack.domain.donaciones.Donacion;
 import ar.edu.utn.donatrack.domain.seguimiento.LogisticaNoDisponibleException;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
-import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,16 +23,19 @@ public final class Seguimiento {
     this.posiciones = posiciones;
   }
 
-  /** Lo que recibe el mapa por JSON. Solo datos para mostrar: nada de la persona donante. */
+  /**
+   * Lo que recibe el mapa por JSON. Solo datos para mostrar: nada de la persona donante.
+   *
+   * @param destino dónde está la entidad, o null si todavía no está ubicada
+   * @param posicion última posición del camión, o null si no la informó o no se pudo consultar
+   */
   public record Entrega(
       String donacion,
       List<String> bienes,
       String entidad,
-      Double destinoLatitud,
-      Double destinoLongitud,
+      Coordenadas destino,
       String camion,
-      Double latitud,
-      Double longitud,
+      Coordenadas posicion,
       String actualizadaEn,
       String aviso) {}
 
@@ -63,17 +66,13 @@ public final class Seguimiento {
                 }
               }
               EntidadBeneficiaria entidad = d.getEntidadBeneficiaria();
-              Optional<Coordenadas> destino =
-                  entidad == null ? Optional.empty() : entidad.getCoordenadas();
               return new Entrega(
                   d.getId().toString(),
                   Formato.bienes(d),
                   entidad == null ? "" : entidad.getRazonSocial(),
-                  destino.map(Coordenadas::latitud).orElse(null),
-                  destino.map(Coordenadas::longitud).orElse(null),
+                  entidad == null ? null : entidad.getCoordenadas().orElse(null),
                   patente,
-                  posicion.map(p -> p.coordenadas().latitud()).orElse(null),
-                  posicion.map(p -> p.coordenadas().longitud()).orElse(null),
+                  posicion.map(PosicionCamion::coordenadas).orElse(null),
                   posicion.map(PosicionCamion::actualizadaEn).map(Seguimiento::hora).orElse(null),
                   aviso);
             })

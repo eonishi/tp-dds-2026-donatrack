@@ -1,5 +1,6 @@
 package ar.edu.utn.donatrack.domain.ubicacion;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Objects;
 import javax.persistence.Column;
 import javax.persistence.Embeddable;
@@ -39,10 +40,13 @@ public class Coordenadas {
     this.longitud = longitud;
   }
 
+  // Accesores estilo record: Jackson no los detecta solo. Así el front recibe {latitud, longitud}.
+  @JsonProperty
   public double latitud() {
     return latitud;
   }
 
+  @JsonProperty
   public double longitud() {
     return longitud;
   }

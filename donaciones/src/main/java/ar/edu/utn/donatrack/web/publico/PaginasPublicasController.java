@@ -5,6 +5,7 @@ import static io.javalin.apibuilder.ApiBuilder.get;
 import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
 import ar.edu.utn.donatrack.domain.donaciones.Donacion;
 import ar.edu.utn.donatrack.domain.donaciones.DonacionesRepository;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.web.soporte.Formato;
 import io.javalin.http.Context;
@@ -91,8 +92,7 @@ public final class PaginasPublicasController {
                   EntidadBeneficiaria entidad = lista.get(0).getEntidadBeneficiaria();
                   return new MarcadorEntregas(
                       entidad.getRazonSocial(),
-                      entidad.getCoordenadas().orElseThrow().latitud(),
-                      entidad.getCoordenadas().orElseThrow().longitud(),
+                      entidad.getCoordenadas().orElseThrow(),
                       lista.stream()
                           .map(PaginasPublicasController::entregaPublica)
                           .sorted(Comparator.comparing(EntregaPublica::orden).reversed())
@@ -104,7 +104,7 @@ public final class PaginasPublicasController {
 
   /** Un marcador del mapa público: una entidad y lo que recibió. Nada de quien donó. */
   record MarcadorEntregas(
-      String entidad, double latitud, double longitud, List<DetalleEntrega> entregas) {}
+      String entidad, Coordenadas ubicacion, List<DetalleEntrega> entregas) {}
 
   record DetalleEntrega(String fecha, List<String> bienes, List<String> fotos) {}
 

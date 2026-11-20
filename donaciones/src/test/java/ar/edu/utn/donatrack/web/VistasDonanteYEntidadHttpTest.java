@@ -111,9 +111,14 @@ class VistasDonanteYEntidadHttpTest {
     assertEquals(1, entregas.size());
     JsonNode entrega = entregas.get(0);
     assertEquals(EscenarioHttp.PATENTE, entrega.get("camion").asText());
-    assertEquals(-34.62, entrega.get("latitud").asDouble());
+    assertEquals(-34.62, entrega.get("posicion").get("latitud").asDouble());
+    assertEquals(-58.44, entrega.get("posicion").get("longitud").asDouble());
     assertEquals("06/11/2026 10:15", entrega.get("actualizadaEn").asText());
-    assertEquals(ApiDePrueba.UBICACION.latitud(), entrega.get("destinoLatitud").asDouble());
+    assertEquals(
+        ApiDePrueba.UBICACION.latitud(), entrega.get("destino").get("latitud").asDouble());
+    assertEquals(
+        ApiDePrueba.UBICACION.longitud(), entrega.get("destino").get("longitud").asDouble());
+    assertFalse(entrega.has("latitud") || entrega.has("destinoLatitud"), "sin campos planos");
     assertEquals("Comedor Los Pibes", entrega.get("entidad").asText());
   }
 
@@ -178,7 +183,10 @@ class VistasDonanteYEntidadHttpTest {
     JsonNode marcadores = escenario.leer(mapa);
     assertEquals(1, marcadores.size());
     assertEquals("Comedor Los Pibes", marcadores.get(0).get("entidad").asText());
-    assertEquals(ApiDePrueba.UBICACION.longitud(), marcadores.get(0).get("longitud").asDouble());
+    JsonNode ubicacion = marcadores.get(0).get("ubicacion");
+    assertEquals(ApiDePrueba.UBICACION.latitud(), ubicacion.get("latitud").asDouble());
+    assertEquals(ApiDePrueba.UBICACION.longitud(), ubicacion.get("longitud").asDouble());
+    assertFalse(marcadores.get(0).has("latitud"), "sin campos planos");
     assertEquals(
         "10 kilogramos de Arroz",
         marcadores.get(0).get("entregas").get(0).get("bienes").get(0).asText());
