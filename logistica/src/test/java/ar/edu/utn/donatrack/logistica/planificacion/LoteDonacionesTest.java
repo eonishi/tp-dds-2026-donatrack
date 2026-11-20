@@ -3,7 +3,7 @@ package ar.edu.utn.donatrack.logistica.planificacion;
 import static org.junit.jupiter.api.Assertions.*;
 
 import ar.edu.utn.donatrack.logistica.Camion;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,7 +19,7 @@ class LoteDonacionesTest {
 
   private static DonacionPlanificable crearPlanificable() {
     return new DonacionPlanificable(
-        UUID.randomUUID(), 1L, "Dir 1", new Coordenada(-34.6, -58.4), 1.0, 1.0);
+        UUID.randomUUID(), 1L, "Dir 1", new Coordenadas(-34.6, -58.4), 1.0, 1.0);
   }
 
   // ── Cycle 1: Creación y validación ─────────────────────────────────

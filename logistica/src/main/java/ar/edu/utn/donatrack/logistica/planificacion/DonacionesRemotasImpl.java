@@ -1,6 +1,6 @@
 package ar.edu.utn.donatrack.logistica.planificacion;
 
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -63,7 +63,7 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
                       dto.idDonacion(),
                       dto.idEntidadBeneficiaria(),
                       dto.direccionDestino(),
-                      new Coordenada(dto.coordenadas().lat(), dto.coordenadas().lng()),
+                      new Coordenadas(dto.coordenadas().lat(), dto.coordenadas().lng()),
                       dto.volumenM3() != null ? dto.volumenM3() : 0.0,
                       dto.pesoKg() != null ? dto.pesoKg() : 0.0))
           .toList();

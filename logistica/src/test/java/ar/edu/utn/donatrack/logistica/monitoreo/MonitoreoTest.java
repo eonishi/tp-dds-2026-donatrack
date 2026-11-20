@@ -32,33 +32,55 @@ class MonitoreoTest implements SimplePersistenceTest {
     return ruta;
   }
 
-  private static Coordenada coordValida() {
-    return new Coordenada(-34.6037, -58.3816);
+  private static Coordenadas coordValida() {
+    return new Coordenadas(-34.6037, -58.3816);
   }
 
-  // ── Phase 1: Coordenada (4 scenarios) ─────────────────────────────
+  // ── Phase 1: Coordenadas (4 scenarios) ─────────────────────────────
 
   @Test
   void crearCoordenada_ConValoresValidos_DebeTenerLatitudYLongitudCorrectas() {
-    Coordenada coord = coordValida();
+    Coordenadas coord = coordValida();
 
     assertEquals(-34.6037, coord.latitud(), 0.0001);
     assertEquals(-58.3816, coord.longitud(), 0.0001);
   }
 
+  // Mismas invariantes y mismos mensajes que Coordenadas de donaciones (docs/coordenadas.md §5).
+
   @Test
   void crearCoordenada_LatitudFueraDeRango_DebeLanzarIllegalArgumentException() {
-    assertThrows(IllegalArgumentException.class, () -> new Coordenada(100, 0));
+    IllegalArgumentException error =
+        assertThrows(IllegalArgumentException.class, () -> new Coordenadas(100, 0));
+    assertEquals("Latitud fuera de rango [-90, 90]: 100.0", error.getMessage());
   }
 
   @Test
   void crearCoordenada_LongitudFueraDeRango_DebeLanzarIllegalArgumentException() {
-    assertThrows(IllegalArgumentException.class, () -> new Coordenada(0, 200));
+    IllegalArgumentException error =
+        assertThrows(IllegalArgumentException.class, () -> new Coordenadas(0, 200));
+    assertEquals("Longitud fuera de rango [-180, 180]: 200.0", error.getMessage());
   }
 
   @Test
   void crearCoordenada_ConNaN_DebeLanzarIllegalArgumentException() {
-    assertThrows(IllegalArgumentException.class, () -> new Coordenada(Double.NaN, 0));
+    IllegalArgumentException error =
+        assertThrows(IllegalArgumentException.class, () -> new Coordenadas(Double.NaN, 0));
+    assertEquals("Coordenadas no finitas: NaN, 0.0", error.getMessage());
+  }
+
+  @Test
+  void crearCoordenada_ConInfinito_DebeLanzarIllegalArgumentException() {
+    IllegalArgumentException error =
+        assertThrows(
+            IllegalArgumentException.class, () -> new Coordenadas(0, Double.POSITIVE_INFINITY));
+    assertEquals("Coordenadas no finitas: 0.0, Infinity", error.getMessage());
+  }
+
+  @Test
+  void crearCoordenada_EnLosExtremos_DebeAceptarlos() {
+    assertEquals(new Coordenadas(90, 180), new Coordenadas(90, 180));
+    assertEquals(-180, new Coordenadas(-90, -180).longitud());
   }
 
   // ── Phase 1: LecturaPosicion (2 scenarios) ───────────────────────
@@ -66,21 +88,21 @@ class MonitoreoTest implements SimplePersistenceTest {
   @Test
   void crearLecturaPosicion_ConDatosValidos_DebeTenerTodosLosCampos() {
     Camion camion = crearCamion("ABC123");
-    Coordenada coord = coordValida();
+    Coordenadas coord = coordValida();
     LocalDateTime now = LocalDateTime.of(2026, 7, 12, 15, 30, 0);
 
     LecturaPosicion lectura = new LecturaPosicion(camion, coord, 45.0, now);
 
     assertAll(
         () -> assertSame(camion, lectura.camion()),
-        () -> assertSame(coord, lectura.coordenada()),
+        () -> assertSame(coord, lectura.coordenadas()),
         () -> assertEquals(45.0, lectura.velocidad(), 0.001),
         () -> assertEquals(now, lectura.timestamp()));
   }
 
   @Test
   void crearLecturaPosicion_ConCamionNull_DebeLanzarNullPointerException() {
-    Coordenada coord = coordValida();
+    Coordenadas coord = coordValida();
 
     assertThrows(
         NullPointerException.class,
@@ -125,7 +147,7 @@ class MonitoreoTest implements SimplePersistenceTest {
     MonitorRutas monitor = new MonitorRutas(clock, repo);
 
     LocalDateTime timestamp = LocalDateTime.of(2026, 7, 12, 15, 0, 0);
-    Coordenada coord = coordValida();
+    Coordenadas coord = coordValida();
     LecturaPosicion lectura = new LecturaPosicion(camion, coord, 45.0, timestamp);
 
     monitor.procesar(lectura);
@@ -146,7 +168,7 @@ class MonitoreoTest implements SimplePersistenceTest {
     MonitorRutas monitor = new MonitorRutas(clock, repo);
 
     LocalDateTime timestampFuturo = LocalDateTime.of(2026, 7, 12, 16, 0, 0);
-    Coordenada coord = coordValida();
+    Coordenadas coord = coordValida();
     LecturaPosicion lectura = new LecturaPosicion(camion, coord, 45.0, timestampFuturo);
 
     monitor.procesar(lectura);
@@ -165,7 +187,7 @@ class MonitoreoTest implements SimplePersistenceTest {
     MonitorRutas monitor = new MonitorRutas(clock, repo);
 
     LocalDateTime timestamp = LocalDateTime.of(2026, 7, 12, 15, 0, 0);
-    Coordenada coord = coordValida();
+    Coordenadas coord = coordValida();
     LecturaPosicion lectura = new LecturaPosicion(camion, coord, 45.0, timestamp);
 
     monitor.procesar(lectura);

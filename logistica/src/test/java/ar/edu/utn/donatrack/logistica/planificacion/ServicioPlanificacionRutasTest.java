@@ -8,7 +8,7 @@ import ar.edu.utn.donatrack.logistica.CamionRepository;
 import ar.edu.utn.donatrack.logistica.Destino;
 import ar.edu.utn.donatrack.logistica.Ruta;
 import ar.edu.utn.donatrack.logistica.RutaRepository;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,7 +50,7 @@ class ServicioPlanificacionRutasTest {
 
   private static DonacionPlanificable crearPlanificable(long entidadId, UUID donacionId) {
     return new DonacionPlanificable(
-        donacionId, entidadId, "Dir " + entidadId, new Coordenada(-34.6, -58.4), 1.0, 1.0);
+        donacionId, entidadId, "Dir " + entidadId, new Coordenadas(-34.6, -58.4), 1.0, 1.0);
   }
 
   private static UUID nuevoDonacionUuid() {

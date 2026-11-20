@@ -12,7 +12,7 @@ import ar.edu.utn.donatrack.logistica.Camion;
 import ar.edu.utn.donatrack.logistica.CamionRepository;
 import ar.edu.utn.donatrack.logistica.Ruta;
 import ar.edu.utn.donatrack.logistica.RutaRepository;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import ar.edu.utn.donatrack.logistica.planificacion.DonacionPlanificable;
 import ar.edu.utn.donatrack.logistica.planificacion.DonacionesRemotas;
 import ar.edu.utn.donatrack.logistica.planificacion.PlanificadorRutas;
@@ -199,6 +199,6 @@ public class PlanificacionControllerTest implements SimplePersistenceTest {
 
   private DonacionPlanificable crearPlanificable() {
     return new DonacionPlanificable(
-        donacionId, ENTIDAD_ID, DIRECCION, new Coordenada(-34.6, -58.4), 1.0, 1.0);
+        donacionId, ENTIDAD_ID, DIRECCION, new Coordenadas(-34.6, -58.4), 1.0, 1.0);
   }
 }

@@ -6,7 +6,7 @@ import ar.edu.utn.donatrack.logistica.Repartidor;
 import ar.edu.utn.donatrack.logistica.RepartidorRepository;
 import ar.edu.utn.donatrack.logistica.Ruta;
 import ar.edu.utn.donatrack.logistica.RutaRepository;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import ar.edu.utn.donatrack.logistica.monitoreo.LecturaPosicion;
 import ar.edu.utn.donatrack.logistica.monitoreo.MonitorRutas;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
@@ -71,6 +71,6 @@ public class LogisticsDemoDataset implements WithSimplePersistenceUnit {
             c ->
                 monitor.procesar(
                     new LecturaPosicion(
-                        c, new Coordenada(-34.6037, -58.3816), 0, LocalDateTime.now(clock))));
+                        c, new Coordenadas(-34.6037, -58.3816), 0, LocalDateTime.now(clock))));
   }
 }

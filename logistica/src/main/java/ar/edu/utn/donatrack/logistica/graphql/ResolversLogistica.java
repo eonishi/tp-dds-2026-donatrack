@@ -7,7 +7,7 @@ import ar.edu.utn.donatrack.logistica.Repartidor;
 import ar.edu.utn.donatrack.logistica.RepartidorRepository;
 import ar.edu.utn.donatrack.logistica.Ruta;
 import ar.edu.utn.donatrack.logistica.RutaRepository;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import ar.edu.utn.donatrack.logistica.monitoreo.LecturaPosicion;
 import ar.edu.utn.donatrack.logistica.monitoreo.MonitorRutas;
 import ar.edu.utn.donatrack.logistica.planificacion.DonacionesRemotas;
@@ -98,8 +98,8 @@ public class ResolversLogistica implements WithSimplePersistenceUnit {
                 posicion.put("patente", camion.getPatente());
                 posicion.put(
                     "rutaActiva", rutas.buscarPorCamion(camion).map(Ruta::getId).orElse(null));
-                posicion.put("latitud", lectura.coordenada().latitud());
-                posicion.put("longitud", lectura.coordenada().longitud());
+                posicion.put("latitud", lectura.coordenadas().latitud());
+                posicion.put("longitud", lectura.coordenadas().longitud());
                 posicion.put("actualizadaEn", lectura.timestamp().toString());
                 return posicion;
               })
@@ -244,11 +244,11 @@ public class ResolversLogistica implements WithSimplePersistenceUnit {
             ErrorLogistica.Codigo.DATOS_INVALIDOS,
             "timestamp debe tener formato ISO-8601, por ejemplo 2026-09-11T11:59:00.");
       }
-      Coordenada coordenada =
-          new Coordenada(numero(input.get("latitud")), numero(input.get("longitud")));
+      Coordenadas coordenadas =
+          new Coordenadas(numero(input.get("latitud")), numero(input.get("longitud")));
       // El monitor decide si procesa la lectura o la descarta (futura o sin ruta en curso).
       monitor.procesar(
-          new LecturaPosicion(camion, coordenada, numero(input.get("velocidad")), timestamp));
+          new LecturaPosicion(camion, coordenadas, numero(input.get("velocidad")), timestamp));
       return true;
     };
   }

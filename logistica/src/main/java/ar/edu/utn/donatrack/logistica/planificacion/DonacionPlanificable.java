@@ -1,6 +1,6 @@
 package ar.edu.utn.donatrack.logistica.planificacion;
 
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -23,7 +23,7 @@ public record DonacionPlanificable(
     UUID idDonacion,
     Long idEntidadBeneficiaria,
     String direccionDestino,
-    Coordenada coordenadas,
+    Coordenadas coordenadas,
     double volumenM3,
     double pesoKg) {
 
