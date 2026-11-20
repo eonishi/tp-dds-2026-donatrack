@@ -1,6 +1,7 @@
 package ar.edu.utn.donatrack.logistica.planificacion;
 
 import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,11 +10,25 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+/**
+ * Adaptador REST del puerto {@link DonacionesRemotas} contra el microservicio de donaciones.
+ *
+ * <p>La lista sale de {@code GET /api/v1/donaciones?estado=ASIGNACION_REALIZADA} ({@code
+ * DonacionResponse} tal cual: se leen {@code id} y {@code entidadBeneficiariaId} y se ignora el
+ * resto). La ubicación de cada entidad sale de {@code GET /api/v1/beneficiarias/{id}/ubicacion},
+ * una vez por entidad distinta.
+ */
 public class DonacionesRemotasImpl implements DonacionesRemotas {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(DonacionesRemotasImpl.class);
 
   private final String apiUrl;
   private final String apiKey;
@@ -28,18 +43,20 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
     this.objectMapper = objectMapper;
   }
 
-  public record CoordenadaDto(double lat, double lng) {}
+  /** Ítem de {@code DonacionResponse}: solo los campos que usa logística. */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record DonacionResponseDto(UUID id, Long entidadBeneficiariaId) {}
 
-  public record DonacionResponseDto(
-      UUID idDonacion,
-      Long idEntidadBeneficiaria,
-      String direccionDestino,
-      CoordenadaDto coordenadas,
-      Double volumenM3,
-      Double pesoKg) {}
+  /** Coordenadas con los nombres que usa donaciones. */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record CoordenadasDto(Double latitud, Double longitud) {}
+
+  /** Respuesta de {@code GET /api/v1/beneficiarias/{id}/ubicacion}. */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record UbicacionEntidadDto(Long id, String direccion, CoordenadasDto coordenadas) {}
 
   @Override
-  public List<DonacionPlanificable> listarEnAsignacionRealizada() {
+  public List<DonacionAsignada> listarEnAsignacionRealizada() {
     HttpRequest request =
         HttpRequest.newBuilder()
             .uri(URI.create(apiUrl + "/api/v1/donaciones?estado=ASIGNACION_REALIZADA"))
@@ -56,22 +73,92 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
       List<DonacionResponseDto> donaciones =
           objectMapper.readValue(response.body(), new TypeReference<>() {});
 
-      return donaciones.stream()
-          .map(
-              dto ->
-                  new DonacionPlanificable(
-                      dto.idDonacion(),
-                      dto.idEntidadBeneficiaria(),
-                      dto.direccionDestino(),
-                      new Coordenadas(dto.coordenadas().lat(), dto.coordenadas().lng()),
-                      dto.volumenM3() != null ? dto.volumenM3() : 0.0,
-                      dto.pesoKg() != null ? dto.pesoKg() : 0.0))
-          .toList();
+      List<DonacionAsignada> asignadas = new ArrayList<>();
+      for (DonacionResponseDto dto : donaciones) {
+        if (dto.entidadBeneficiariaId() == null) {
+          LOGGER.warn(
+              "Donación {} en ASIGNACION_REALIZADA sin entidad beneficiaria: no se planifica",
+              dto.id());
+          continue;
+        }
+        asignadas.add(new DonacionAsignada(dto.id(), dto.entidadBeneficiariaId()));
+      }
+      return asignadas;
     } catch (IOException | InterruptedException e) {
       if (e instanceof InterruptedException) {
         Thread.currentThread().interrupt();
       }
-      throw new RuntimeException("Error en la comunicación con servicio donaciones");
+      throw new RuntimeException("Error en la comunicación con servicio donaciones", e);
+    }
+  }
+
+  @Override
+  public List<DonacionPlanificable> ubicar(List<DonacionAsignada> donaciones) {
+    // Una sola consulta por entidad, aunque tenga varias donaciones.
+    Map<Long, UbicacionEntidadDto> ubicaciones = new HashMap<>();
+    for (DonacionAsignada donacion : donaciones) {
+      ubicaciones.computeIfAbsent(donacion.idEntidadBeneficiaria(), this::consultarUbicacion);
+    }
+
+    List<DonacionPlanificable> planificables = new ArrayList<>();
+    for (DonacionAsignada donacion : donaciones) {
+      UbicacionEntidadDto ubicacion = ubicaciones.get(donacion.idEntidadBeneficiaria());
+      if (!estaUbicada(ubicacion)) {
+        LOGGER.warn(
+            "Donación {} salteada: la entidad beneficiaria {} no tiene dirección o coordenadas;"
+                + " queda en ASIGNACION_REALIZADA para la próxima planificación",
+            donacion.idDonacion(),
+            donacion.idEntidadBeneficiaria());
+        continue;
+      }
+      planificables.add(
+          new DonacionPlanificable(
+              donacion.idDonacion(),
+              donacion.idEntidadBeneficiaria(),
+              ubicacion.direccion(),
+              new Coordenadas(
+                  ubicacion.coordenadas().latitud(), ubicacion.coordenadas().longitud())));
+    }
+    return planificables;
+  }
+
+  private static boolean estaUbicada(UbicacionEntidadDto ubicacion) {
+    return ubicacion.direccion() != null
+        && !ubicacion.direccion().isBlank()
+        && ubicacion.coordenadas() != null
+        && ubicacion.coordenadas().latitud() != null
+        && ubicacion.coordenadas().longitud() != null;
+  }
+
+  private UbicacionEntidadDto consultarUbicacion(Long idEntidad) {
+    HttpRequest request =
+        HttpRequest.newBuilder()
+            .uri(URI.create(apiUrl + "/api/v1/beneficiarias/" + idEntidad + "/ubicacion"))
+            .header("Authorization", apiKey)
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+
+    String error = "Error al consultar la ubicación de la entidad beneficiaria " + idEntidad;
+    try {
+      HttpResponse<String> response =
+          httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+      try {
+        validarRespuesta(response);
+      } catch (RuntimeException e) {
+        throw new RuntimeException(error + ": " + e.getMessage(), e);
+      }
+      UbicacionEntidadDto ubicacion =
+          objectMapper.readValue(response.body(), UbicacionEntidadDto.class);
+      if (ubicacion == null) {
+        throw new RuntimeException(error + ": respuesta vacía");
+      }
+      return ubicacion;
+    } catch (IOException | InterruptedException e) {
+      if (e instanceof InterruptedException) {
+        Thread.currentThread().interrupt();
+      }
+      throw new RuntimeException(error, e);
     }
   }
 

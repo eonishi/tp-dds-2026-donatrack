@@ -19,7 +19,7 @@ class LoteDonacionesTest {
 
   private static DonacionPlanificable crearPlanificable() {
     return new DonacionPlanificable(
-        UUID.randomUUID(), 1L, "Dir 1", new Coordenadas(-34.6, -58.4), 1.0, 1.0);
+        UUID.randomUUID(), 1L, "Dir 1", new Coordenadas(-34.6, -58.4));
   }
 
   // ── Cycle 1: Creación y validación ─────────────────────────────────

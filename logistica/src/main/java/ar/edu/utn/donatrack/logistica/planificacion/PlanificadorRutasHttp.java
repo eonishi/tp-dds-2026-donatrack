@@ -15,6 +15,11 @@ import java.util.UUID;
  * Implementación HTTP del puerto {@link PlanificadorRutas}: envía el {@link LoteDonaciones} al
  * componente externo de planificación y devuelve el identificador de lote que el proveedor asigna.
  *
+ * <p>El formato del pedido lo definimos nosotros (el planificador es un componente hipotético, sin
+ * contrato propio): cada donación lleva sus identificadores, la dirección de destino y las
+ * coordenadas como {@code {latitud, longitud}}, sin peso ni volumen; cada camión lleva su patente y
+ * sus medidas ({@code volumenM3}, {@code alturaM}, {@code capacidadCargaKg}).
+ *
  * <p>El resultado de la planificación no vuelve por esta llamada: llega después por el callback
  * {@code POST /logistica/planificacion/callback} (ver {@code PlanificacionController}).
  *
@@ -36,16 +41,15 @@ public class PlanificadorRutasHttp implements PlanificadorRutas {
     this.objectMapper = objectMapper;
   }
 
-  /** Coordenada en el wire format del planificador (compatible con el contrato de donaciones). */
-  public record CoordenadaDto(double lat, double lng) {}
+  /** Coordenadas con los mismos nombres que en el resto de los cruces. */
+  public record CoordenadasDto(double latitud, double longitud) {}
 
+  /** Donación a planificar, sin medidas de carga. */
   public record DonacionDto(
       UUID idDonacion,
       Long idEntidadBeneficiaria,
       String direccionDestino,
-      CoordenadaDto coordenadas,
-      double volumenM3,
-      double pesoKg) {}
+      CoordenadasDto coordenadas) {}
 
   public record CamionDto(
       String patente, double volumenM3, double alturaM, double capacidadCargaKg) {}
@@ -101,9 +105,7 @@ public class PlanificadorRutasHttp implements PlanificadorRutas {
         donacion.idDonacion(),
         donacion.idEntidadBeneficiaria(),
         donacion.direccionDestino(),
-        new CoordenadaDto(donacion.coordenadas().latitud(), donacion.coordenadas().longitud()),
-        donacion.volumenM3(),
-        donacion.pesoKg());
+        new CoordenadasDto(donacion.coordenadas().latitud(), donacion.coordenadas().longitud()));
   }
 
   private CamionDto mapearCamion(Camion camion) {

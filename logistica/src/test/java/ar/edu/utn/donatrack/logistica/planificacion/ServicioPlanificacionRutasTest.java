@@ -48,9 +48,28 @@ class ServicioPlanificacionRutasTest {
     return new Camion(patente, 45.0, 2.5, 5000.0);
   }
 
-  private static DonacionPlanificable crearPlanificable(long entidadId, UUID donacionId) {
+  private static DonacionAsignada crearAsignada(long entidadId, UUID donacionId) {
+    return new DonacionAsignada(donacionId, entidadId);
+  }
+
+  private static DonacionPlanificable ubicada(DonacionAsignada asignada) {
     return new DonacionPlanificable(
-        donacionId, entidadId, "Dir " + entidadId, new Coordenadas(-34.6, -58.4), 1.0, 1.0);
+        asignada.idDonacion(),
+        asignada.idEntidadBeneficiaria(),
+        "Dir " + asignada.idEntidadBeneficiaria(),
+        new Coordenadas(-34.6, -58.4));
+  }
+
+  private static List<DonacionPlanificable> ubicadas(List<DonacionAsignada> asignadas) {
+    return asignadas.stream().map(ServicioPlanificacionRutasTest::ubicada).toList();
+  }
+
+  private static List<DonacionAsignada> asignadas(int cantidad) {
+    List<DonacionAsignada> donaciones = new ArrayList<>();
+    for (int i = 0; i < cantidad; i++) {
+      donaciones.add(crearAsignada(1L, nuevoDonacionUuid()));
+    }
+    return donaciones;
   }
 
   private static UUID nuevoDonacionUuid() {
@@ -62,11 +81,9 @@ class ServicioPlanificacionRutasTest {
   @Test
   void planificar_Con50DonacionesUnCamion_EnviaUnLote() {
     Camion camion = crearCamionDummy("ABC123");
-    List<DonacionPlanificable> donaciones = new ArrayList<>();
-    for (int i = 0; i < 50; i++) {
-      donaciones.add(crearPlanificable(1L, nuevoDonacionUuid()));
-    }
+    List<DonacionAsignada> donaciones = asignadas(50);
     when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(donaciones);
+    when(donacionesRemotas.ubicar(donaciones)).thenReturn(ubicadas(donaciones));
     when(camionRepository.listarTodos()).thenReturn(List.of(camion));
     UUID loteIdEsperado = UUID.randomUUID();
     when(planificadorRutas.enviarLote(any())).thenReturn(loteIdEsperado);
@@ -77,20 +94,19 @@ class ServicioPlanificacionRutasTest {
     ArgumentCaptor<LoteDonaciones> captor = ArgumentCaptor.forClass(LoteDonaciones.class);
     verify(planificadorRutas, times(1)).enviarLote(captor.capture());
     LoteDonaciones lote = captor.getValue();
-    assertEquals(50, lote.donaciones().size());
+    assertEquals(ubicadas(donaciones), lote.donaciones());
     assertEquals(1, lote.camiones().size());
     assertSame(camion, lote.camiones().get(0));
   }
 
   @Test
-  void planificar_Con250Donaciones_EnviaUnSoloLoteConLasPrimeras100YTodosLosCamiones() {
+  void planificar_Con250Donaciones_UbicaSoloLasPrimeras100YEnviaUnSoloLoteConTodosLosCamiones() {
     List<Camion> camiones =
         List.of(crearCamionDummy("ABC123"), crearCamionDummy("DEF456"), crearCamionDummy("GHI789"));
-    List<DonacionPlanificable> donaciones = new ArrayList<>();
-    for (int i = 0; i < 250; i++) {
-      donaciones.add(crearPlanificable(1L, nuevoDonacionUuid()));
-    }
+    List<DonacionAsignada> donaciones = asignadas(250);
+    List<DonacionAsignada> primeras = donaciones.subList(0, LoteDonaciones.MAXIMO_DONACIONES);
     when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(donaciones);
+    when(donacionesRemotas.ubicar(any())).thenAnswer(inv -> ubicadas(inv.getArgument(0)));
     when(camionRepository.listarTodos()).thenReturn(camiones);
     UUID loteIdEsperado = UUID.randomUUID();
     when(planificadorRutas.enviarLote(any())).thenReturn(loteIdEsperado);
@@ -98,11 +114,48 @@ class ServicioPlanificacionRutasTest {
     Optional<UUID> resultado = servicio.planificar();
 
     assertEquals(Optional.of(loteIdEsperado), resultado);
+    // El tope se aplica antes de consultar las entidades: no se ubican donaciones que no viajan.
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<List<DonacionAsignada>> aUbicar = ArgumentCaptor.forClass(List.class);
+    verify(donacionesRemotas, times(1)).ubicar(aUbicar.capture());
+    assertEquals(primeras, aUbicar.getValue());
     ArgumentCaptor<LoteDonaciones> captor = ArgumentCaptor.forClass(LoteDonaciones.class);
     verify(planificadorRutas, times(1)).enviarLote(captor.capture());
     LoteDonaciones lote = captor.getValue();
-    assertEquals(donaciones.subList(0, 100), lote.donaciones());
+    assertEquals(ubicadas(primeras), lote.donaciones());
     assertEquals(camiones, lote.camiones());
+  }
+
+  @Test
+  void planificar_EnviaSoloLasDonacionesQueSePudieronUbicar() {
+    UUID ubicable = nuevoDonacionUuid();
+    UUID sinUbicar = nuevoDonacionUuid();
+    List<DonacionAsignada> donaciones =
+        List.of(crearAsignada(1L, ubicable), crearAsignada(2L, sinUbicar));
+    when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(donaciones);
+    when(donacionesRemotas.ubicar(donaciones))
+        .thenReturn(List.of(ubicada(crearAsignada(1L, ubicable))));
+    when(camionRepository.listarTodos()).thenReturn(List.of(crearCamionDummy("ABC123")));
+    when(planificadorRutas.enviarLote(any())).thenReturn(UUID.randomUUID());
+
+    servicio.planificar();
+
+    ArgumentCaptor<LoteDonaciones> captor = ArgumentCaptor.forClass(LoteDonaciones.class);
+    verify(planificadorRutas).enviarLote(captor.capture());
+    assertEquals(List.of(ubicada(crearAsignada(1L, ubicable))), captor.getValue().donaciones());
+  }
+
+  @Test
+  void planificar_SiNingunaEntidadEstaUbicada_NoEnviaNingunLote() {
+    List<DonacionAsignada> donaciones = asignadas(3);
+    when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(donaciones);
+    when(donacionesRemotas.ubicar(donaciones)).thenReturn(List.of());
+    when(camionRepository.listarTodos()).thenReturn(List.of(crearCamionDummy("ABC123")));
+
+    Optional<UUID> resultado = servicio.planificar();
+
+    assertTrue(resultado.isEmpty());
+    verify(planificadorRutas, never()).enviarLote(any());
   }
 
   @Test
@@ -113,18 +166,19 @@ class ServicioPlanificacionRutasTest {
     Optional<UUID> resultado = servicio.planificar();
 
     assertTrue(resultado.isEmpty());
+    verify(donacionesRemotas, never()).ubicar(any());
     verify(planificadorRutas, never()).enviarLote(any());
   }
 
   @Test
   void planificar_SinCamiones_NoEnviaNingunLote() {
-    when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, nuevoDonacionUuid())));
+    when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(asignadas(1));
     when(camionRepository.listarTodos()).thenReturn(List.of());
 
     Optional<UUID> resultado = servicio.planificar();
 
     assertTrue(resultado.isEmpty());
+    verify(donacionesRemotas, never()).ubicar(any());
     verify(planificadorRutas, never()).enviarLote(any());
   }
 
@@ -143,14 +197,14 @@ class ServicioPlanificacionRutasTest {
     UUID dC1 = nuevoDonacionUuid();
     UUID dC2 = nuevoDonacionUuid();
 
-    List<DonacionPlanificable> todas =
+    List<DonacionAsignada> todas =
         List.of(
-            crearPlanificable(1L, dA1),
-            crearPlanificable(1L, dA2),
-            crearPlanificable(2L, dB1),
-            crearPlanificable(2L, dB2),
-            crearPlanificable(3L, dC1),
-            crearPlanificable(3L, dC2));
+            crearAsignada(1L, dA1),
+            crearAsignada(1L, dA2),
+            crearAsignada(2L, dB1),
+            crearAsignada(2L, dB2),
+            crearAsignada(3L, dC1),
+            crearAsignada(3L, dC2));
     when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(todas);
     UUID loteId = UUID.randomUUID();
 
@@ -184,6 +238,8 @@ class ServicioPlanificacionRutasTest {
     ArgumentCaptor<List<UUID>> notificadas = ArgumentCaptor.forClass(List.class);
     verify(donacionesRemotas, times(1)).notificarListaParaEntregar(notificadas.capture());
     assertEquals(List.of(dB1, dB2, dA1, dA2, dC1, dC2), notificadas.getValue());
+    // La validación usa solo la lista (id y entidad): el callback no consulta las entidades.
+    verify(donacionesRemotas, never()).ubicar(any());
   }
 
   @Test
@@ -195,8 +251,8 @@ class ServicioPlanificacionRutasTest {
     UUID d1 = nuevoDonacionUuid();
     UUID d2 = nuevoDonacionUuid();
 
-    List<DonacionPlanificable> todas =
-        List.of(crearPlanificable(1L, d1), crearPlanificable(2L, d2));
+    List<DonacionAsignada> todas =
+        List.of(crearAsignada(1L, d1), crearAsignada(2L, d2));
     when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(todas);
     UUID loteId = UUID.randomUUID();
 
@@ -226,8 +282,8 @@ class ServicioPlanificacionRutasTest {
     UUID planificada = nuevoDonacionUuid();
     UUID noPlanificada = nuevoDonacionUuid();
 
-    List<DonacionPlanificable> todas =
-        List.of(crearPlanificable(1L, planificada), crearPlanificable(2L, noPlanificada));
+    List<DonacionAsignada> todas =
+        List.of(crearAsignada(1L, planificada), crearAsignada(2L, noPlanificada));
     when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(todas);
     UUID loteId = UUID.randomUUID();
 
@@ -264,7 +320,7 @@ class ServicioPlanificacionRutasTest {
     Long entidadDelDestino = 2L;
 
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, donacionId)));
+        .thenReturn(List.of(crearAsignada(1L, donacionId)));
     UUID loteId = UUID.randomUUID();
 
     ResultadoPlanificacion resultado =
@@ -275,6 +331,7 @@ class ServicioPlanificacionRutasTest {
 
     assertThrows(IllegalArgumentException.class, () -> servicio.procesarResultado(resultado));
     verify(rutaRepository, never()).agregar(any());
+    verify(donacionesRemotas, never()).ubicar(any());
   }
 
   @Test
@@ -286,7 +343,7 @@ class ServicioPlanificacionRutasTest {
     UUID ajena = nuevoDonacionUuid();
 
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, enAsignacionRealizada)));
+        .thenReturn(List.of(crearAsignada(1L, enAsignacionRealizada)));
     UUID loteId = UUID.randomUUID();
 
     ResultadoPlanificacion resultado =
@@ -309,7 +366,7 @@ class ServicioPlanificacionRutasTest {
     UUID deB = nuevoDonacionUuid();
 
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, deA), crearPlanificable(2L, deB)));
+        .thenReturn(List.of(crearAsignada(1L, deA), crearAsignada(2L, deB)));
     UUID loteId = UUID.randomUUID();
 
     // La primera entrada es válida y la segunda inválida (deA no pertenece a entB). El orden se
@@ -334,7 +391,7 @@ class ServicioPlanificacionRutasTest {
     Camion camion2 = crearCamionDummy("XYZ789");
     UUID donacion = nuevoDonacionUuid();
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, donacion)));
+        .thenReturn(List.of(crearAsignada(1L, donacion)));
 
     Map<Camion, List<Destino>> rutas = new LinkedHashMap<>();
     rutas.put(camion1, List.of(new Destino(1L, "Dir 1", List.of(donacion))));
@@ -355,7 +412,7 @@ class ServicioPlanificacionRutasTest {
     Camion camion = crearCamionDummy("ABC123");
     UUID donacion = nuevoDonacionUuid();
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, donacion)));
+        .thenReturn(List.of(crearAsignada(1L, donacion)));
 
     servicio.procesarResultado(
         new ResultadoPlanificacion(
@@ -373,7 +430,7 @@ class ServicioPlanificacionRutasTest {
     Camion camion = crearCamionDummy("ABC123");
     UUID donacion = nuevoDonacionUuid();
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, donacion)));
+        .thenReturn(List.of(crearAsignada(1L, donacion)));
     doThrow(new RuntimeException("Error HTTP 400"))
         .when(donacionesRemotas)
         .notificarListaParaEntregar(any());
@@ -391,8 +448,9 @@ class ServicioPlanificacionRutasTest {
 
   @Test
   void planificar_ElLoteLlevaLaUrlDeCallback() {
-    when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, nuevoDonacionUuid())));
+    List<DonacionAsignada> donaciones = asignadas(1);
+    when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(donaciones);
+    when(donacionesRemotas.ubicar(donaciones)).thenReturn(ubicadas(donaciones));
     when(camionRepository.listarTodos()).thenReturn(List.of(crearCamionDummy("ABC123")));
     when(planificadorRutas.enviarLote(any())).thenReturn(UUID.randomUUID());
 
@@ -408,7 +466,7 @@ class ServicioPlanificacionRutasTest {
     Camion camion = crearCamionDummy("ABC123");
     UUID donacion = nuevoDonacionUuid();
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, donacion), crearPlanificable(1L, donacion)));
+        .thenReturn(List.of(crearAsignada(1L, donacion), crearAsignada(1L, donacion)));
 
     assertThrows(
         IllegalStateException.class,
@@ -428,7 +486,7 @@ class ServicioPlanificacionRutasTest {
     Camion sinDestinos = crearCamionDummy("XYZ789");
     UUID donacion = nuevoDonacionUuid();
     when(donacionesRemotas.listarEnAsignacionRealizada())
-        .thenReturn(List.of(crearPlanificable(1L, donacion)));
+        .thenReturn(List.of(crearAsignada(1L, donacion)));
 
     Map<Camion, List<Destino>> rutas = new LinkedHashMap<>();
     rutas.put(conDestinos, List.of(new Destino(1L, "Dir 1", List.of(donacion))));
@@ -452,6 +510,7 @@ class ServicioPlanificacionRutasTest {
 
     verify(rutaRepository, never()).agregar(any());
     verify(donacionesRemotas, never()).listarEnAsignacionRealizada();
+    verify(donacionesRemotas, never()).ubicar(any());
     verify(donacionesRemotas, never()).notificarListaParaEntregar(any());
   }
 }

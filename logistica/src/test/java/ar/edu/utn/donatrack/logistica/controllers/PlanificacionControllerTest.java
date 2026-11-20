@@ -12,8 +12,7 @@ import ar.edu.utn.donatrack.logistica.Camion;
 import ar.edu.utn.donatrack.logistica.CamionRepository;
 import ar.edu.utn.donatrack.logistica.Ruta;
 import ar.edu.utn.donatrack.logistica.RutaRepository;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
-import ar.edu.utn.donatrack.logistica.planificacion.DonacionPlanificable;
+import ar.edu.utn.donatrack.logistica.planificacion.DonacionAsignada;
 import ar.edu.utn.donatrack.logistica.planificacion.DonacionesRemotas;
 import ar.edu.utn.donatrack.logistica.planificacion.PlanificadorRutas;
 import ar.edu.utn.donatrack.logistica.planificacion.ServicioPlanificacionRutas;
@@ -68,7 +67,7 @@ public class PlanificacionControllerTest implements SimplePersistenceTest {
     Camion camionPrueba = new Camion(PATENTE, 20.0, 2.5, 10000.0);
     withTransaction(() -> camionRepo.agregar(camionPrueba));
 
-    when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(List.of(crearPlanificable()));
+    when(donacionesRemotas.listarEnAsignacionRealizada()).thenReturn(List.of(crearAsignada()));
 
     app =
         Javalin.create().post("/logistica/planificacion/callback", controlador::procesarResultado);
@@ -101,6 +100,8 @@ public class PlanificacionControllerTest implements SimplePersistenceTest {
           assertEquals(200, response.code());
           assertEquals(1, rutaRepo.listarTodas().size(), "Debería haberse creado 1 ruta");
           verify(donacionesRemotas).notificarListaParaEntregar(List.of(donacionId));
+          // El callback valida con la lista (id y entidad): no consulta las entidades.
+          verify(donacionesRemotas, never()).ubicar(anyList());
         });
   }
 
@@ -197,8 +198,7 @@ public class PlanificacionControllerTest implements SimplePersistenceTest {
         .formatted(loteId, patente, ENTIDAD_ID, DIRECCION, idDonacion);
   }
 
-  private DonacionPlanificable crearPlanificable() {
-    return new DonacionPlanificable(
-        donacionId, ENTIDAD_ID, DIRECCION, new Coordenadas(-34.6, -58.4), 1.0, 1.0);
+  private DonacionAsignada crearAsignada() {
+    return new DonacionAsignada(donacionId, ENTIDAD_ID);
   }
 }

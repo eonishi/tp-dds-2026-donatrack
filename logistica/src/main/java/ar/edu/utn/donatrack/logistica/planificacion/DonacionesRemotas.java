@@ -14,11 +14,25 @@ import java.util.UUID;
 public interface DonacionesRemotas {
 
   /**
-   * Lista las donaciones listas para armar rutas.
+   * Lista las donaciones listas para armar rutas, solo con su id y su entidad beneficiaria.
    *
-   * @return las donaciones en estado {@code ASIGNACION_REALIZADA}, con los datos de planificación
+   * <p>No consulta las entidades: sirve tanto para armar el lote como para validar el resultado del
+   * planificador sin hacer una llamada por entidad.
+   *
+   * @return las donaciones en estado {@code ASIGNACION_REALIZADA}
    */
-  List<DonacionPlanificable> listarEnAsignacionRealizada();
+  List<DonacionAsignada> listarEnAsignacionRealizada();
+
+  /**
+   * Completa las donaciones con la dirección y las coordenadas de su entidad beneficiaria.
+   *
+   * <p>Consulta cada entidad distinta una sola vez. Una entidad sin coordenadas o sin dirección se
+   * saltea: sus donaciones no se devuelven, se registra en el log y se sigue con las demás.
+   *
+   * @param donaciones donaciones a ubicar (no nulo)
+   * @return las donaciones cuya entidad está ubicada, en el orden recibido
+   */
+  List<DonacionPlanificable> ubicar(List<DonacionAsignada> donaciones);
 
   /**
    * Notifica que las donaciones indicadas pasaron a {@code LISTA_PARA_ENTREGAR}.

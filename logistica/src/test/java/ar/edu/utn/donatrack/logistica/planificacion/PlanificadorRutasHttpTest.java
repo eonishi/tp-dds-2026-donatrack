@@ -1,11 +1,12 @@
 package ar.edu.utn.donatrack.logistica.planificacion;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ar.edu.utn.donatrack.logistica.Camion;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenada;
+import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
@@ -77,7 +78,7 @@ class PlanificadorRutasHttpTest {
 
   private static DonacionPlanificable crearDonacion(UUID id, long entidadId) {
     return new DonacionPlanificable(
-        id, entidadId, "Av. Mitre 750", new Coordenada(-34.662, -58.365), 1.5, 30.0);
+        id, entidadId, "Av. Mitre 750", new Coordenadas(-34.662, -58.365));
   }
 
   @Test
@@ -105,10 +106,16 @@ class PlanificadorRutasHttpTest {
     assertEquals(donacionId.toString(), donacionJson.get("idDonacion").asText());
     assertEquals(42L, donacionJson.get("idEntidadBeneficiaria").asLong());
     assertEquals("Av. Mitre 750", donacionJson.get("direccionDestino").asText());
-    assertEquals(-34.662, donacionJson.get("coordenadas").get("lat").asDouble(), 0.001);
-    assertEquals(-58.365, donacionJson.get("coordenadas").get("lng").asDouble(), 0.001);
-    assertEquals(1.5, donacionJson.get("volumenM3").asDouble(), 0.001);
-    assertEquals(30.0, donacionJson.get("pesoKg").asDouble(), 0.001);
+    JsonNode coordenadas = donacionJson.get("coordenadas");
+    assertEquals(-34.662, coordenadas.get("latitud").asDouble(), 0.001);
+    assertEquals(-58.365, coordenadas.get("longitud").asDouble(), 0.001);
+    assertFalse(coordenadas.has("lat"), coordenadas.toString());
+    assertFalse(coordenadas.has("lng"), coordenadas.toString());
+    assertEquals(2, coordenadas.size(), coordenadas.toString());
+    // Peso y volumen de las donaciones se descartan (decisión 0.2).
+    assertFalse(donacionJson.has("volumenM3"), donacionJson.toString());
+    assertFalse(donacionJson.has("pesoKg"), donacionJson.toString());
+    assertEquals(4, donacionJson.size(), donacionJson.toString());
 
     assertEquals(1, cuerpo.get("camiones").size());
     JsonNode camionJson = cuerpo.get("camiones").get(0);

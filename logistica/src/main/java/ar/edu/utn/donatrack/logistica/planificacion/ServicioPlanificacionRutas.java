@@ -20,15 +20,16 @@ import java.util.stream.Collectors;
  * Orquesta la planificación de rutas.
  *
  * <p>Toma las donaciones en estado {@code ASIGNACION_REALIZADA} a través de {@link
- * DonacionesRemotas}, envía al planificador externo un único lote con hasta {@value
- * LoteDonaciones#MAXIMO_DONACIONES} donaciones junto con todos los camiones disponibles y, cuando
- * llega el resultado, materializa las {@link Ruta} y avisa al microservicio de donaciones qué
- * donaciones pasaron a {@code LISTA_PARA_ENTREGAR}.
+ * DonacionesRemotas}, las ubica (dirección y coordenadas de su entidad beneficiaria), envía al
+ * planificador externo un único lote con hasta {@value LoteDonaciones#MAXIMO_DONACIONES} donaciones
+ * junto con todos los camiones disponibles y, cuando llega el resultado, materializa las {@link
+ * Ruta} y avisa al microservicio de donaciones qué donaciones pasaron a {@code
+ * LISTA_PARA_ENTREGAR}.
  *
  * <p>Los lotes no se guardan: el envío lo hace el runner y el resultado llega al callback, que
  * corre en otro proceso. El resultado se valida contra las donaciones que siguen en {@code
- * ASIGNACION_REALIZADA}. Las donaciones que exceden el tope y las que el planificador no asignó
- * quedan en ese estado y entran en la próxima corrida del runner.
+ * ASIGNACION_REALIZADA}. Las donaciones que exceden el tope, las de entidades sin ubicar y las que
+ * el planificador no asignó quedan en ese estado y entran en la próxima corrida del runner.
  */
 public class ServicioPlanificacionRutas {
 
@@ -65,25 +66,32 @@ public class ServicioPlanificacionRutas {
 
   /**
    * Envía al planificador externo un único lote con las primeras {@value
-   * LoteDonaciones#MAXIMO_DONACIONES} donaciones pendientes y todos los camiones.
+   * LoteDonaciones#MAXIMO_DONACIONES} donaciones pendientes que se pudieron ubicar y todos los
+   * camiones.
    *
-   * <p>Se envía un solo lote por corrida para que ningún camión reciba dos rutas el mismo día. Las
+   * <p>El tope se aplica antes de ubicar, para no consultar entidades de donaciones que no viajan.
+   * Las donaciones de entidades sin dirección o sin coordenadas se saltean (no van en el lote). Se
+   * envía un solo lote por corrida para que ningún camión reciba dos rutas el mismo día. Las
    * donaciones que no entran quedan en {@code ASIGNACION_REALIZADA} para la próxima corrida.
    *
-   * @return el identificador del lote enviado, o vacío si no hay donaciones o camiones
+   * @return el identificador del lote enviado, o vacío si no hay donaciones ubicadas o camiones
    */
   public Optional<UUID> planificar() {
-    List<DonacionPlanificable> disponibles = donacionesRemotas.listarEnAsignacionRealizada();
+    List<DonacionAsignada> asignadas = donacionesRemotas.listarEnAsignacionRealizada();
     List<Camion> camiones = camionRepository.listarTodos();
 
-    if (disponibles.isEmpty() || camiones.isEmpty()) {
+    if (asignadas.isEmpty() || camiones.isEmpty()) {
       return Optional.empty();
     }
 
-    List<DonacionPlanificable> primeras =
-        disponibles.subList(0, Math.min(disponibles.size(), LoteDonaciones.MAXIMO_DONACIONES));
+    List<DonacionAsignada> primeras =
+        asignadas.subList(0, Math.min(asignadas.size(), LoteDonaciones.MAXIMO_DONACIONES));
+    List<DonacionPlanificable> planificables = donacionesRemotas.ubicar(primeras);
+    if (planificables.isEmpty()) {
+      return Optional.empty();
+    }
     return Optional.of(
-        planificadorRutas.enviarLote(new LoteDonaciones(primeras, camiones, urlCallback)));
+        planificadorRutas.enviarLote(new LoteDonaciones(planificables, camiones, urlCallback)));
   }
 
   /**
@@ -95,6 +103,10 @@ public class ServicioPlanificacionRutas {
    * ASIGNACION_REALIZADA}, aparecer una sola vez y corresponder a la entidad beneficiaria de su
    * destino. Un resultado repetido falla en esa validación, porque sus donaciones ya cambiaron de
    * estado.
+   *
+   * <p>La validación usa solo la lista de donaciones (id y entidad), sin consultar las entidades.
+   * Una donación que se salteó por no estar ubicada no se envió, así que no puede volver en el
+   * resultado.
    *
    * <p>Primero se avisa a donaciones con un único pedido, que aplica el cambio de forma atómica, y
    * recién después se guardan las rutas: si el aviso falla, no queda ninguna ruta. Las donaciones
@@ -115,9 +127,9 @@ public class ServicioPlanificacionRutas {
       return;
     }
 
-    Map<UUID, DonacionPlanificable> mapDonaciones =
+    Map<UUID, DonacionAsignada> mapDonaciones =
         donacionesRemotas.listarEnAsignacionRealizada().stream()
-            .collect(Collectors.toMap(DonacionPlanificable::idDonacion, Function.identity()));
+            .collect(Collectors.toMap(DonacionAsignada::idDonacion, Function.identity()));
 
     List<Ruta> rutas = new ArrayList<>();
     List<UUID> planificadas = new ArrayList<>();
@@ -143,11 +155,11 @@ public class ServicioPlanificacionRutas {
   }
 
   private void validarDestinos(
-      List<Destino> destinos, Map<UUID, DonacionPlanificable> mapDonaciones, Set<UUID> vistas) {
+      List<Destino> destinos, Map<UUID, DonacionAsignada> mapDonaciones, Set<UUID> vistas) {
     for (Destino destino : destinos) {
       for (UUID id : destino.donaciones()) {
         // Por cada donación de cada destino
-        DonacionPlanificable donacion = mapDonaciones.get(id);
+        DonacionAsignada donacion = mapDonaciones.get(id);
         if (donacion == null) {
           throw new IllegalArgumentException(
               "la donación planificada no está en ASIGNACION_REALIZADA: %s".formatted(id));
