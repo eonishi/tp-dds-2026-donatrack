@@ -73,8 +73,9 @@ public class MainLogistica implements WithSimplePersistenceUnit {
     ObjectMapper objectMapper = new ObjectMapper();
     HttpClient httpClient = HttpClient.newHttpClient();
     String apiUrl = System.getenv().getOrDefault("DONACIONES_API_URL", "http://localhost:7070");
-    // La misma clave interna que valida donaciones (ver .env.example).
-    String apiKey = System.getenv().getOrDefault("DONATRACK_API_KEY", "S2S_SECRET_KEY");
+    // La misma clave interna que valida donaciones (ver .env.example). Sin configurar, el servicio
+    // arranca igual, pero donaciones rechaza sus llamadas internas con 401.
+    String apiKey = System.getenv().getOrDefault("DONATRACK_API_KEY", "");
     DonacionesRemotas donacionesRemotas =
         new DonacionesRemotasImpl(apiUrl, apiKey, httpClient, objectMapper);
 
@@ -118,7 +119,7 @@ public class MainLogistica implements WithSimplePersistenceUnit {
     app.post("/logistica/login", repartidorController::login);
     app.post("/logistica/logout", repartidorController::logout);
 
-    // --- Callback del planificador externo (HTTP: el contrato lo define el proveedor) ---
+    // --- Callback del planificador externo (HTTP: el formato del pedido lo definimos nosotros) ---
     app.post("/logistica/planificacion/callback", planificacionController::procesarResultado);
 
     return app;

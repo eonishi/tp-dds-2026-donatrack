@@ -28,11 +28,10 @@ public final class ControlDeAcceso {
   private static final String ATRIBUTO_USUARIO = "usuario";
 
   // Clave interna con la que logística consulta las donaciones a planificar y les cambia el
-  // estado al iniciar una ruta. Sin configurar queda desactivada.
+  // estado al iniciar una ruta. Se lee solo de DONATRACK_API_KEY, la misma variable que usa
+  // logística; sin configurar queda desactivada y se rechaza toda llamada interna.
   private static final String CLAVE_INTERNA =
-      System.getenv()
-          .getOrDefault(
-              "DONATRACK_API_KEY", System.getenv().getOrDefault("DONACIONES_API_KEY", ""));
+      System.getenv().getOrDefault("DONATRACK_API_KEY", "");
 
   private ControlDeAcceso() {}
 

@@ -68,7 +68,8 @@ class AuthSecurityHttpTest implements WithSimplePersistenceUnit {
   }
 
   @Test
-  void llamadaS2SConApiKeyPuedeConsultarYActualizarDonacionesSinCookie() throws Exception {
+  void llamadaInternaConClaveIncorrectaRecibe401YClaveSinConfigurarRechazaTodo()
+      throws Exception {
     HttpRequest request =
         HttpRequest.newBuilder(
                 URI.create(baseUrl + "/api/v1/donaciones?estado=ASIGNACION_REALIZADA"))

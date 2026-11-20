@@ -33,7 +33,7 @@ public final class PlanificacionRutasRunner {
     HttpClient httpClient = HttpClient.newHttpClient();
 
     String apiUrl = System.getenv().getOrDefault("DONACIONES_API_URL", "http://localhost:7070");
-    String apiKey = System.getenv().getOrDefault("DONATRACK_API_KEY", "S2S_SECRET_KEY");
+    String apiKey = System.getenv().getOrDefault("DONATRACK_API_KEY", "");
     DonacionesRemotas donacionesRemotas =
         new DonacionesRemotasImpl(apiUrl, apiKey, httpClient, objectMapper);
 
