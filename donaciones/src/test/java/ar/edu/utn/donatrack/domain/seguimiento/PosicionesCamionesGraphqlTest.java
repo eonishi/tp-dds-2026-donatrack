@@ -50,6 +50,12 @@ class PosicionesCamionesGraphqlTest {
           "{\"data\":{\"posicion\":{\"patente\":\"AB123CD\",\"latitud\":-34.6,"
               + "\"longitud\":-58.4,\"actualizadaEn\":\"2026-09-11T11:59\"}}}";
       case "SINLECTURAS" -> "{\"data\":{\"posicion\":null}}";
+      case "SINLONGITUD" ->
+          "{\"data\":{\"posicion\":{\"patente\":\"SINLONGITUD\","
+              + "\"latitud\":-34.6,\"actualizadaEn\":\"2026-09-11T11:59\"}}}";
+      case "FUERADERANGO" ->
+          "{\"data\":{\"posicion\":{\"patente\":\"FUERADERANGO\",\"latitud\":91,"
+              + "\"longitud\":-58.4,\"actualizadaEn\":\"2026-09-11T11:59\"}}}";
       case "SINLATITUD" ->
           "{\"data\":{\"posicion\":{\"patente\":\"SINLATITUD\","
               + "\"longitud\":-58.4,\"actualizadaEn\":\"2026-09-11T11:59\"}}}";
@@ -80,6 +86,14 @@ class PosicionesCamionesGraphqlTest {
   @Test
   void unaPosicionSinLatitudNoSeLeeComoElPuntoCeroCero() {
     assertThrows(LogisticaNoDisponibleException.class, () -> cliente.ultimaPosicion("SINLATITUD"));
+    assertThrows(
+        LogisticaNoDisponibleException.class, () -> cliente.ultimaPosicion("SINLONGITUD"));
+  }
+
+  @Test
+  void unaPosicionFueraDeRangoSeInformaComoNoDisponible() {
+    assertThrows(
+        LogisticaNoDisponibleException.class, () -> cliente.ultimaPosicion("FUERADERANGO"));
   }
 
   @Test

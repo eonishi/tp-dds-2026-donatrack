@@ -19,6 +19,8 @@ import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -94,6 +96,10 @@ class SeguimientoDonacionesHttpTest implements WithSimplePersistenceUnit {
     assertEquals(200, seguimiento.statusCode(), seguimiento.body());
     assertEquals(PATENTE, json(seguimiento).get("patente").asText());
     assertEquals(-34.6, json(seguimiento).get("latitud").asDouble());
+    // Contrato público de la API: la posición sigue plana aunque el dominio use Coordenadas.
+    List<String> claves = new ArrayList<>();
+    json(seguimiento).fieldNames().forEachRemaining(claves::add);
+    assertEquals(List.of("patente", "latitud", "longitud", "actualizadaEn"), claves);
   }
 
   @Test
