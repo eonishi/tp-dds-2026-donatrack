@@ -83,13 +83,13 @@ class DonacionesRemotasImplTest {
   private static final UUID DONACION_2 = UUID.fromString("22222222-2222-2222-2222-222222222222");
   private static final UUID DONACION_3 = UUID.fromString("33333333-3333-3333-3333-333333333333");
 
-  private static final String UBICACION_45 =
+  private static final String ENTIDAD_45 =
       """
-      {"id":45,"direccion":"Av. Mitre 750","coordenadas":{"latitud":-34.662,"longitud":-58.365}}
+      {"id":45,"razonSocial":"Comedor Mitre","direccion":"Av. Mitre 750","telefono":"1111111111","correos":[],"necesidades":[],"coordenadas":{"latitud":-34.662,"longitud":-58.365}}
       """;
-  private static final String UBICACION_46 =
+  private static final String ENTIDAD_46 =
       """
-      {"id":46,"direccion":"Calle Falsa 123","coordenadas":{"latitud":-34.6,"longitud":-58.4}}
+      {"id":46,"razonSocial":"Comedor Falsa","direccion":"Calle Falsa 123","telefono":"2222222222","correos":[],"necesidades":[],"coordenadas":{"latitud":-34.6,"longitud":-58.4}}
       """;
 
   /** Cliente HTTP falso que responde según la URI pedida y registra cada pedido. */
@@ -222,9 +222,9 @@ class DonacionesRemotasImplTest {
     ClienteFalso falso =
         clienteQueResponde(
             Map.of(
-                "http://donaciones/api/v1/beneficiarias/45/ubicacion", respuesta(200, UBICACION_45),
-                "http://donaciones/api/v1/beneficiarias/46/ubicacion",
-                    respuesta(200, UBICACION_46)));
+                "http://donaciones/api/v1/beneficiarias/45", respuesta(200, ENTIDAD_45),
+                "http://donaciones/api/v1/beneficiarias/46",
+                    respuesta(200, ENTIDAD_46)));
 
     List<DonacionPlanificable> planificables =
         remotas(falso.client())
@@ -237,8 +237,8 @@ class DonacionesRemotasImplTest {
     verify(falso.client(), times(2)).send(any(), any());
     assertEquals(
         List.of(
-            "http://donaciones/api/v1/beneficiarias/45/ubicacion",
-            "http://donaciones/api/v1/beneficiarias/46/ubicacion"),
+            "http://donaciones/api/v1/beneficiarias/45",
+            "http://donaciones/api/v1/beneficiarias/46"),
         falso.pedidos().stream().map(p -> p.uri().toString()).sorted().toList());
     for (HttpRequest pedido : falso.pedidos()) {
       assertEquals("GET", pedido.method());
@@ -260,10 +260,10 @@ class DonacionesRemotasImplTest {
     ClienteFalso falso =
         clienteQueResponde(
             Map.of(
-                "http://donaciones/api/v1/beneficiarias/45/ubicacion",
+                "http://donaciones/api/v1/beneficiarias/45",
                     respuesta(200, "{\"id\":45,\"direccion\":\"Av. Mitre 750\",\"coordenadas\":null}"),
-                "http://donaciones/api/v1/beneficiarias/46/ubicacion",
-                    respuesta(200, UBICACION_46)));
+                "http://donaciones/api/v1/beneficiarias/46",
+                    respuesta(200, ENTIDAD_46)));
 
     List<DonacionPlanificable> planificables =
         remotas(falso.client())
@@ -283,18 +283,18 @@ class DonacionesRemotasImplTest {
     ClienteFalso falso =
         clienteQueResponde(
             Map.of(
-                "http://donaciones/api/v1/beneficiarias/45/ubicacion",
+                "http://donaciones/api/v1/beneficiarias/45",
                     respuesta(
                         200,
                         "{\"id\":45,\"direccion\":\"  \","
                             + "\"coordenadas\":{\"latitud\":-34.662,\"longitud\":-58.365}}"),
-                "http://donaciones/api/v1/beneficiarias/47/ubicacion",
+                "http://donaciones/api/v1/beneficiarias/47",
                     respuesta(
                         200,
                         "{\"id\":47,\"direccion\":null,"
                             + "\"coordenadas\":{\"latitud\":-34.662,\"longitud\":-58.365}}"),
-                "http://donaciones/api/v1/beneficiarias/46/ubicacion",
-                    respuesta(200, UBICACION_46)));
+                "http://donaciones/api/v1/beneficiarias/46",
+                    respuesta(200, ENTIDAD_46)));
 
     List<DonacionPlanificable> planificables =
         remotas(falso.client())
@@ -316,7 +316,7 @@ class DonacionesRemotasImplTest {
     ClienteFalso falso =
         clienteQueResponde(
             Map.of(
-                "http://donaciones/api/v1/beneficiarias/45/ubicacion",
+                "http://donaciones/api/v1/beneficiarias/45",
                 respuesta(500, "{\"detail\":\"falla interna\"}")));
 
     RuntimeException ex =
@@ -335,7 +335,7 @@ class DonacionesRemotasImplTest {
     ClienteFalso falso =
         clienteQueResponde(
             Map.of(
-                "http://donaciones/api/v1/beneficiarias/45/ubicacion", respuesta(200, "no-json")));
+                "http://donaciones/api/v1/beneficiarias/45", respuesta(200, "no-json")));
 
     RuntimeException ex =
         assertThrows(

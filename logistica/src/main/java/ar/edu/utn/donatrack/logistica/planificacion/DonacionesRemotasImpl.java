@@ -23,8 +23,9 @@ import org.slf4j.LoggerFactory;
  *
  * <p>La lista sale de {@code GET /api/v1/donaciones?estado=ASIGNACION_REALIZADA} ({@code
  * DonacionResponse} tal cual: se leen {@code id} y {@code entidadBeneficiariaId} y se ignora el
- * resto). La ubicación de cada entidad sale de {@code GET /api/v1/beneficiarias/{id}/ubicacion},
- * una vez por entidad distinta.
+ * resto). La dirección y las coordenadas de cada entidad salen de {@code GET
+ * /api/v1/beneficiarias/{id}} ({@code EntidadResponse}: se ignoran los demás campos), una vez por
+ * entidad distinta.
  */
 public class DonacionesRemotasImpl implements DonacionesRemotas {
 
@@ -51,9 +52,9 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record CoordenadasDto(Double latitud, Double longitud) {}
 
-  /** Respuesta de {@code GET /api/v1/beneficiarias/{id}/ubicacion}. */
+  /** Ítem de {@code EntidadResponse}: solo los campos que usa logística. */
   @JsonIgnoreProperties(ignoreUnknown = true)
-  public record UbicacionEntidadDto(Long id, String direccion, CoordenadasDto coordenadas) {}
+  public record EntidadResponseDto(Long id, String direccion, CoordenadasDto coordenadas) {}
 
   @Override
   public List<DonacionAsignada> listarEnAsignacionRealizada() {
@@ -95,15 +96,15 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
   @Override
   public List<DonacionPlanificable> ubicar(List<DonacionAsignada> donaciones) {
     // Una sola consulta por entidad, aunque tenga varias donaciones.
-    Map<Long, UbicacionEntidadDto> ubicaciones = new HashMap<>();
+    Map<Long, EntidadResponseDto> entidades = new HashMap<>();
     for (DonacionAsignada donacion : donaciones) {
-      ubicaciones.computeIfAbsent(donacion.idEntidadBeneficiaria(), this::consultarUbicacion);
+      entidades.computeIfAbsent(donacion.idEntidadBeneficiaria(), this::consultarEntidad);
     }
 
     List<DonacionPlanificable> planificables = new ArrayList<>();
     for (DonacionAsignada donacion : donaciones) {
-      UbicacionEntidadDto ubicacion = ubicaciones.get(donacion.idEntidadBeneficiaria());
-      if (!estaUbicada(ubicacion)) {
+      EntidadResponseDto entidad = entidades.get(donacion.idEntidadBeneficiaria());
+      if (!estaUbicada(entidad)) {
         LOGGER.warn(
             "Donación {} salteada: la entidad beneficiaria {} no tiene dirección o coordenadas;"
                 + " queda en ASIGNACION_REALIZADA para la próxima planificación",
@@ -115,25 +116,24 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
           new DonacionPlanificable(
               donacion.idDonacion(),
               donacion.idEntidadBeneficiaria(),
-              ubicacion.direccion(),
-              new Coordenadas(
-                  ubicacion.coordenadas().latitud(), ubicacion.coordenadas().longitud())));
+              entidad.direccion(),
+              new Coordenadas(entidad.coordenadas().latitud(), entidad.coordenadas().longitud())));
     }
     return planificables;
   }
 
-  private static boolean estaUbicada(UbicacionEntidadDto ubicacion) {
-    return ubicacion.direccion() != null
-        && !ubicacion.direccion().isBlank()
-        && ubicacion.coordenadas() != null
-        && ubicacion.coordenadas().latitud() != null
-        && ubicacion.coordenadas().longitud() != null;
+  private static boolean estaUbicada(EntidadResponseDto entidad) {
+    return entidad.direccion() != null
+        && !entidad.direccion().isBlank()
+        && entidad.coordenadas() != null
+        && entidad.coordenadas().latitud() != null
+        && entidad.coordenadas().longitud() != null;
   }
 
-  private UbicacionEntidadDto consultarUbicacion(Long idEntidad) {
+  private EntidadResponseDto consultarEntidad(Long idEntidad) {
     HttpRequest request =
         HttpRequest.newBuilder()
-            .uri(URI.create(apiUrl + "/api/v1/beneficiarias/" + idEntidad + "/ubicacion"))
+            .uri(URI.create(apiUrl + "/api/v1/beneficiarias/" + idEntidad))
             .header("Authorization", apiKey)
             .header("Accept", "application/json")
             .GET()
@@ -148,12 +148,12 @@ public class DonacionesRemotasImpl implements DonacionesRemotas {
       } catch (RuntimeException e) {
         throw new RuntimeException(error + ": " + e.getMessage(), e);
       }
-      UbicacionEntidadDto ubicacion =
-          objectMapper.readValue(response.body(), UbicacionEntidadDto.class);
-      if (ubicacion == null) {
+      EntidadResponseDto entidad =
+          objectMapper.readValue(response.body(), EntidadResponseDto.class);
+      if (entidad == null) {
         throw new RuntimeException(error + ": respuesta vacía");
       }
-      return ubicacion;
+      return entidad;
     } catch (IOException | InterruptedException e) {
       if (e instanceof InterruptedException) {
         Thread.currentThread().interrupt();

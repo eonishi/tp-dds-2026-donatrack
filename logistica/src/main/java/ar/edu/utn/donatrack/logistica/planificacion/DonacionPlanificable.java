@@ -7,9 +7,9 @@ import java.util.UUID;
 /**
  * Donación con los datos que necesita el planificador externo.
  *
- * <p>Se arma a partir de una {@link DonacionAsignada} y de la ubicación de su entidad beneficiaria
- * ({@code GET /api/v1/beneficiarias/{id}/ubicacion}): alcanza con los identificadores, la dirección
- * de destino y las coordenadas, sin conocer el objeto Donacion completo. Peso y volumen de las
+ * <p>Se arma a partir de una {@link DonacionAsignada} y de su entidad beneficiaria ({@code GET
+ * /api/v1/beneficiarias/{id}}): alcanza con los identificadores, la dirección de destino y las
+ * coordenadas, sin conocer el objeto Donacion completo. Peso y volumen de las
  * donaciones no se usan.
  *
  * @param idDonacion identificador de la donación (no nulo)

@@ -7,7 +7,6 @@ import ar.edu.utn.donatrack.api.dto.DonanteDtos.DonanteResponse;
 import ar.edu.utn.donatrack.api.dto.DonanteDtos.MedioContactoResponse;
 import ar.edu.utn.donatrack.api.dto.DonanteDtos.RepresentanteRequest;
 import ar.edu.utn.donatrack.api.dto.EntidadDtos.EntidadResponse;
-import ar.edu.utn.donatrack.api.dto.EntidadDtos.UbicacionEntidadResponse;
 import ar.edu.utn.donatrack.api.dto.MatchmakingDtos.CandidatoResponse;
 import ar.edu.utn.donatrack.api.dto.MatchmakingDtos.PropuestaResponse;
 import ar.edu.utn.donatrack.api.dto.NecesidadDtos.NecesidadResponse;
@@ -69,12 +68,8 @@ public final class ApiMapper {
         entidad.getDireccion(),
         entidad.getTelefono(),
         entidad.getCorreos().stream().map(MedioDeContacto::getContacto).toList(),
-        necesidades(entidad).stream().map(NecesidadResponse::id).toList());
-  }
-
-  public static UbicacionEntidadResponse ubicacion(EntidadBeneficiaria entidad) {
-    return new UbicacionEntidadResponse(
-        entidad.getId(), entidad.getDireccion(), entidad.getCoordenadas().orElse(null));
+        necesidades(entidad).stream().map(NecesidadResponse::id).toList(),
+        entidad.getCoordenadas().orElse(null));
   }
 
   /**

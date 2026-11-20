@@ -18,10 +18,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Logística arma las rutas con la vista reducida de la entidad: solo su dirección y sus
- * coordenadas, con la clave interna. El resto de las rutas de entidades sigue cerrado para ella.
+ * Logística arma las rutas con {@code GET /beneficiarias/{id}}: la entidad completa, coordenadas
+ * incluidas, con la clave interna. El resto de las rutas de entidades sigue cerrado para ella.
  */
-class UbicacionEntidadHttpTest {
+class EntidadParaLogisticaHttpTest {
+  private static final List<String> CAMPOS =
+      List.of(
+          "id", "razonSocial", "direccion", "telefono", "correos", "necesidades", "coordenadas");
+
   private Javalin app;
   private EscenarioHttp escenario;
   private long comedor;
@@ -40,61 +44,49 @@ class UbicacionEntidadHttpTest {
   }
 
   @Test
-  void logisticaLeeLaDireccionYLasCoordenadasDeUnaEntidadUbicada() throws Exception {
+  void logisticaLeeLaEntidadCompletaConSusCoordenadas() throws Exception {
     new UbicadorEntidades(direccion -> Optional.of(ApiDePrueba.UBICACION), 0).ubicarPendientes();
 
     HttpResponse<String> response =
-        escenario.interno("GET", "/api/v1/beneficiarias/" + comedor + "/ubicacion", null);
+        escenario.interno("GET", "/api/v1/beneficiarias/" + comedor, null);
 
     assertEquals(200, response.statusCode(), response.body());
-    JsonNode vista = escenario.leer(response);
-    assertEquals(List.of("id", "direccion", "coordenadas"), campos(vista));
-    assertEquals(comedor, vista.get("id").asLong());
-    assertEquals("Calle 123", vista.get("direccion").asText());
-    assertEquals(List.of("latitud", "longitud"), campos(vista.get("coordenadas")));
+    JsonNode entidad = escenario.leer(response);
+    assertEquals(CAMPOS, campos(entidad));
+    assertEquals(comedor, entidad.get("id").asLong());
+    assertEquals("Comedor Ubicacion", entidad.get("razonSocial").asText());
+    assertEquals("Calle 123", entidad.get("direccion").asText());
+    assertEquals(List.of("latitud", "longitud"), campos(entidad.get("coordenadas")));
     assertEquals(
-        ApiDePrueba.UBICACION.latitud(), vista.get("coordenadas").get("latitud").asDouble());
+        ApiDePrueba.UBICACION.latitud(), entidad.get("coordenadas").get("latitud").asDouble());
     assertEquals(
-        ApiDePrueba.UBICACION.longitud(), vista.get("coordenadas").get("longitud").asDouble());
+        ApiDePrueba.UBICACION.longitud(), entidad.get("coordenadas").get("longitud").asDouble());
   }
 
   @Test
   void unaEntidadSinUbicarTieneCoordenadasNull() throws Exception {
     HttpResponse<String> response =
-        escenario.interno("GET", "/api/v1/beneficiarias/" + comedor + "/ubicacion", null);
+        escenario.interno("GET", "/api/v1/beneficiarias/" + comedor, null);
 
     assertEquals(200, response.statusCode(), response.body());
-    JsonNode vista = escenario.leer(response);
-    assertEquals(List.of("id", "direccion", "coordenadas"), campos(vista));
-    assertTrue(vista.get("coordenadas").isNull());
-  }
-
-  @Test
-  void laAdministracionTambienVeLaUbicacion() throws Exception {
-    HttpResponse<String> response =
-        escenario.get("/api/v1/beneficiarias/" + comedor + "/ubicacion", escenario.admin());
-
-    assertEquals(200, response.statusCode(), response.body());
-    assertEquals(comedor, escenario.leer(response).get("id").asLong());
+    JsonNode entidad = escenario.leer(response);
+    assertEquals(CAMPOS, campos(entidad));
+    assertTrue(entidad.get("coordenadas").isNull());
   }
 
   @Test
   void unaEntidadInexistenteDa404() throws Exception {
     assertEquals(
-        404,
-        escenario.interno("GET", "/api/v1/beneficiarias/999999/ubicacion", null).statusCode());
+        404, escenario.interno("GET", "/api/v1/beneficiarias/999999", null).statusCode());
   }
 
   @Test
-  void beneficiariasYDonantesNoVenLaUbicacion() throws Exception {
-    String entidad = escenario.sesionDeEntidad(comedor, "comedor@example.org");
-    UUID sofia = escenario.crearDonante("Sofía", "30111222", "sofia@example.org");
-    String donante = escenario.sesionDeDonante(sofia, "sofia@example.org");
-    String ruta = "/api/v1/beneficiarias/" + comedor + "/ubicacion";
-
-    assertEquals(403, escenario.get(ruta, entidad).statusCode());
-    assertEquals(403, escenario.get(ruta, donante).statusCode());
-    assertEquals(401, escenario.get(ruta, "").statusCode());
+  void laRutaDeUbicacionYaNoExiste() throws Exception {
+    assertEquals(
+        404,
+        escenario
+            .get("/api/v1/beneficiarias/" + comedor + "/ubicacion", escenario.admin())
+            .statusCode());
   }
 
   @Test
@@ -104,7 +96,7 @@ class UbicacionEntidadHttpTest {
         "{\"razonSocial\":\"Otro\",\"direccion\":\"Calle 9\",\"telefono\":\"1111111111\"}";
 
     assertEquals(401, escenario.interno("GET", "/api/v1/beneficiarias", null).statusCode());
-    assertEquals(401, escenario.interno("GET", entidad, null).statusCode());
+    assertEquals(401, escenario.interno("POST", "/api/v1/beneficiarias", cambio).statusCode());
     assertEquals(401, escenario.interno("PUT", entidad, cambio).statusCode());
     assertEquals(401, escenario.interno("DELETE", entidad, null).statusCode());
     assertEquals(
@@ -113,16 +105,24 @@ class UbicacionEntidadHttpTest {
   }
 
   @Test
-  void laAdministracionYLaEntidadSiguenViendoLaEntidadCompleta() throws Exception {
+  void laAdministracionYLaEntidadSiguenViendoLaEntidad() throws Exception {
     String sesionEntidad = escenario.sesionDeEntidad(comedor, "comedor@example.org");
-    List<String> completa =
-        List.of("id", "razonSocial", "direccion", "telefono", "correos", "necesidades");
 
     for (String cookie : List.of(escenario.admin(), sesionEntidad)) {
       HttpResponse<String> response = escenario.get("/api/v1/beneficiarias/" + comedor, cookie);
       assertEquals(200, response.statusCode(), response.body());
-      assertEquals(completa, campos(escenario.leer(response)));
+      assertEquals(CAMPOS, campos(escenario.leer(response)));
     }
+  }
+
+  @Test
+  void losDonantesNoVenLaEntidad() throws Exception {
+    UUID sofia = escenario.crearDonante("Sofía", "30111222", "sofia@example.org");
+    String donante = escenario.sesionDeDonante(sofia, "sofia@example.org");
+    String ruta = "/api/v1/beneficiarias/" + comedor;
+
+    assertEquals(403, escenario.get(ruta, donante).statusCode());
+    assertEquals(401, escenario.get(ruta, "").statusCode());
   }
 
   private static List<String> campos(JsonNode nodo) {

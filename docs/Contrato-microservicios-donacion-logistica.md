@@ -47,7 +47,7 @@ Las llamadas de Logística **hacia** Donaciones (puntos de la sección siguiente
 
 ### Fronteras de Integración y Endpoints
 
-Todos los endpoints de Donaciones de esta sección van bajo el prefijo **`/api/v1`**. Los ejemplos JSON versionados de las respuestas que consume Logística están en [`docs/contratos/`](contratos/), y los tests de los dos servicios los leen.
+Todos los endpoints de Donaciones de esta sección van bajo el prefijo **`/api/v1`**.
 
 **Cómo cambia Logística el estado de las donaciones:** Logística usa **solo el endpoint masivo** `PATCH /api/v1/donaciones/estado` (punto 7), también cuando el cambio es de una sola donación. El endpoint por id `PATCH /api/v1/donaciones/{idDonacion}/estado` lo usan la entidad beneficiaria y la administración. En los dos, el campo del estado se llama **`estado`**: un cuerpo con `nuevoEstado` (o cualquier campo desconocido) o mal formado responde `400 MALFORMED_REQUEST` y el estado no cambia.
 
@@ -58,7 +58,7 @@ Todos los endpoints de Donaciones de esta sección van bajo el prefijo **`/api/v
 * **1.a Listado de donaciones**
   * **Endpoint:** `GET /api/v1/donaciones?estado=ASIGNACION_REALIZADA`
   * **Payload Request:** N/A
-  * **Payload Response (200 OK):** la lista de `DonacionResponse` tal como la devuelve Donaciones al resto de sus clientes. Logística lee **solo `id` y `entidadBeneficiariaId`** e ignora el resto de los campos (y cualquier campo que se agregue). Ejemplo completo en [`docs/contratos/donaciones-asignadas.json`](contratos/donaciones-asignadas.json).
+  * **Payload Response (200 OK):** la lista de `DonacionResponse` tal como la devuelve Donaciones al resto de sus clientes. Logística lee **solo `id` y `entidadBeneficiariaId`** e ignora el resto de los campos (y cualquier campo que se agregue).
     ```json
     [
       {
@@ -73,15 +73,19 @@ Todos los endpoints de Donaciones de esta sección van bajo el prefijo **`/api/v
     ```
   * Las donaciones no traen peso ni volumen: el planificador no los recibe (ver la sección del planificador).
 
-* **1.b Ubicación de la entidad beneficiaria**
-  * **Endpoint:** `GET /api/v1/beneficiarias/{id}/ubicacion`
-  * **Permisos:** solo la clave interna de Logística o la administración (`ADMIN`). Con la clave interna, el resto de `/api/v1/beneficiarias` sigue cerrado (401).
+* **1.b Entidad beneficiaria**
+  * **Endpoint:** `GET /api/v1/beneficiarias/{id}`
+  * **Permisos:** la clave interna de Logística, la administración (`ADMIN`) o una entidad beneficiaria (`BENEFICIARIO`). Con la clave interna, el resto de `/api/v1/beneficiarias` (listado, alta, modificación y baja) sigue cerrado (401).
   * **Payload Request:** N/A
-  * **Payload Response (200 OK):** una vista reducida de la entidad, con `id`, `direccion` y `coordenadas`. `coordenadas` es `null` mientras la entidad no está ubicada. Ejemplos en [`docs/contratos/beneficiaria-ubicacion.json`](contratos/beneficiaria-ubicacion.json) y [`docs/contratos/beneficiaria-sin-ubicar.json`](contratos/beneficiaria-sin-ubicar.json).
+  * **Payload Response (200 OK):** la entidad completa (`EntidadResponse`), la misma que ven el resto de los clientes, con sus `coordenadas`. `coordenadas` es `null` mientras la entidad no está ubicada. Logística lee **solo `id`, `direccion` y `coordenadas`** e ignora el resto de los campos.
     ```json
     {
       "id": 45,
+      "razonSocial": "Comedor Los Pibes",
       "direccion": "Av. Mitre 750, Avellaneda",
+      "telefono": "1142223333",
+      "correos": ["comedor@example.org"],
+      "necesidades": [],
       "coordenadas": {
         "latitud": -34.662,
         "longitud": -58.365

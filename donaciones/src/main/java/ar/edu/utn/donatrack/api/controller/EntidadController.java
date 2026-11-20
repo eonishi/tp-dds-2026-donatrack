@@ -1,7 +1,6 @@
 package ar.edu.utn.donatrack.api.controller;
 
 import static ar.edu.utn.donatrack.api.mappers.ApiMapper.entidad;
-import static ar.edu.utn.donatrack.api.mappers.ApiMapper.ubicacion;
 import static io.javalin.apibuilder.ApiBuilder.delete;
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.path;
@@ -33,9 +32,11 @@ public final class EntidadController implements WithSimplePersistenceUnit {
   }
 
   private static final RouteRole[] ADMIN_O_ENTIDAD = {Role.ADMIN, Role.BENEFICIARIO};
-  // Logística arma las rutas con la dirección y las coordenadas de la entidad, y nada más: entra
-  // con la clave interna solo a esta vista reducida.
-  private static final RouteRole[] UBICAN = {Role.ADMIN, ServicioInterno.LOGISTICA};
+  // Logística arma las rutas con la dirección y las coordenadas de la entidad: con la clave interna
+  // solo puede leer una entidad por id.
+  private static final RouteRole[] LEEN = {
+    Role.ADMIN, Role.BENEFICIARIO, ServicioInterno.LOGISTICA
+  };
 
   public void routes() {
     path(
@@ -46,10 +47,9 @@ public final class EntidadController implements WithSimplePersistenceUnit {
           path(
               "/{id}",
               () -> {
-                get(this::obtener, ADMIN_O_ENTIDAD);
+                get(this::obtener, LEEN);
                 put(this::actualizar, ADMIN_O_ENTIDAD);
                 delete(this::eliminar, ADMIN_O_ENTIDAD);
-                get("/ubicacion", this::ubicacionDe, UBICAN);
               });
         });
   }
@@ -60,11 +60,6 @@ public final class EntidadController implements WithSimplePersistenceUnit {
 
   private void obtener(Context ctx) {
     ctx.json(response(buscar(entidadId(ctx, "id"))));
-  }
-
-  // GET /beneficiarias/{id}/ubicacion: id, dirección y coordenadas (null si no está ubicada).
-  private void ubicacionDe(Context ctx) {
-    ctx.json(ubicacion(buscar(entidadId(ctx, "id"))));
   }
 
   private void crear(Context ctx) {
