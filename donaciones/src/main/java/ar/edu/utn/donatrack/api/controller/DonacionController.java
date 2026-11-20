@@ -162,7 +162,7 @@ public final class DonacionController implements WithSimplePersistenceUnit {
                           404,
                           "NOT_FOUND",
                           "El camión " + patente + " todavía no reportó posición."));
-      ctx.json(posicion);
+      ctx.json(PosicionRespuesta.de(posicion));
     } catch (LogisticaNoDisponibleException e) {
       throw new ApiException(502, "BAD_GATEWAY", e.getMessage());
     }
@@ -321,5 +321,17 @@ public final class DonacionController implements WithSimplePersistenceUnit {
 
     cambiarEstado(transiciones);
     ctx.status(200);
+  }
+
+  /** Posición del camión en el contrato público de la API: latitud y longitud planas. */
+  record PosicionRespuesta(
+      String patente, double latitud, double longitud, String actualizadaEn) {
+    static PosicionRespuesta de(PosicionCamion posicion) {
+      return new PosicionRespuesta(
+          posicion.patente(),
+          posicion.coordenadas().latitud(),
+          posicion.coordenadas().longitud(),
+          posicion.actualizadaEn());
+    }
   }
 }

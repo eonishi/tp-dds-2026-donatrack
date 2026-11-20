@@ -23,6 +23,7 @@ import ar.edu.utn.donatrack.domain.notificaciones.AvisoBandeja;
 import ar.edu.utn.donatrack.domain.notificaciones.PublicadorDeEventos;
 import ar.edu.utn.donatrack.domain.propuestas.PropuestaDeAsignacion;
 import ar.edu.utn.donatrack.domain.propuestas.matchmaking.MatchCandidato;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.security.Role;
 import ar.edu.utn.donatrack.security.Usuario;
@@ -137,7 +138,7 @@ public final class DemoDataset implements WithSimplePersistenceUnit {
     EntidadBeneficiaria entity =
         new EntidadBeneficiaria(
             "[DEMO] Comedor Encuentro", "Av. Medrano 951, Buenos Aires", "+5491100000000");
-    entity.ubicar(-34.5985, -58.4201);
+    entity.ubicar(new Coordenadas(-34.5985, -58.4201));
     entity.agregarCorreo(MedioDeContacto.correo(EMAILS.get(3)));
     Necesidad pending =
         new Necesidad(chairs, 10, UnidadMedida.UNIDADES, "[DEMO] Sillas pendientes");

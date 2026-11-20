@@ -59,13 +59,25 @@ public class GeocodificadorNominatim implements Geocodificador {
         return Optional.empty();
       }
       JsonNode primero = resultados.get(0);
-      return Optional.of(
-          new Coordenadas(primero.path("lat").asDouble(), primero.path("lon").asDouble()));
+      return coordenadas(primero.path("lat"), primero.path("lon"));
     } catch (IOException e) {
       throw new GeocodificacionNoDisponibleException("No se pudo consultar Nominatim", e);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new GeocodificacionNoDisponibleException("Se interrumpió la consulta a Nominatim", e);
+    }
+  }
+
+  /**
+   * Nominatim manda lat y lon como texto. Un campo faltante o ilegible no se puede leer con {@code
+   * asDouble()}, que lo convertiría en el punto (0, 0): se trata como dirección no encontrada.
+   */
+  private static Optional<Coordenadas> coordenadas(JsonNode lat, JsonNode lon) {
+    try {
+      return Optional.of(
+          new Coordenadas(Double.parseDouble(lat.asText()), Double.parseDouble(lon.asText())));
+    } catch (IllegalArgumentException e) {
+      return Optional.empty();
     }
   }
 }

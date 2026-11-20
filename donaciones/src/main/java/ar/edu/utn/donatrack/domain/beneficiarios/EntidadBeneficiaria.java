@@ -4,6 +4,7 @@ import ar.edu.utn.donatrack.domain.donaciones.Donacion;
 import ar.edu.utn.donatrack.domain.donantes.MedioDeContacto;
 import ar.edu.utn.donatrack.domain.notificaciones.Notificable;
 import ar.edu.utn.donatrack.domain.notificaciones.NotificadorPorCanal;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.stream.Stream;
 import javax.persistence.CascadeType;
 import javax.persistence.CollectionTable;
 import javax.persistence.ElementCollection;
+import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -32,10 +34,11 @@ public class EntidadBeneficiaria implements Notificable {
   private String direccion;
   private String telefono;
 
-  // Ubicación para los mapas, geocodificada a partir de la dirección (ver UbicadorEntidades). Si la
-  // dirección no se pudo ubicar, quedan nulas y ubicacionIntentada evita reintentar en cada pasada.
-  private Double latitud;
-  private Double longitud;
+  // Ubicación para los mapas, geocodificada a partir de la dirección (ver UbicadorEntidades). Se
+  // guarda en las columnas latitud y longitud. Null significa sin ubicación: pendiente si todavía no
+  // se intentó, o no encontrada si ubicacionIntentada está en true (así no se reintenta en cada
+  // pasada). Desde afuera el estado se consulta solo con estaUbicada() y faltaUbicar().
+  @Embedded private Coordenadas coordenadas;
   private boolean ubicacionIntentada;
 
   // Cada colección tiene su propia clave foránea: compartir entidad_id hacía que la colección
@@ -101,16 +104,12 @@ public class EntidadBeneficiaria implements Notificable {
     return telefono;
   }
 
-  public Optional<Double> getLatitud() {
-    return Optional.ofNullable(latitud);
-  }
-
-  public Optional<Double> getLongitud() {
-    return Optional.ofNullable(longitud);
+  public Optional<Coordenadas> getCoordenadas() {
+    return Optional.ofNullable(coordenadas);
   }
 
   public boolean estaUbicada() {
-    return latitud != null && longitud != null;
+    return coordenadas != null;
   }
 
   /** Si todavía hay que geocodificar su dirección. */
@@ -118,19 +117,14 @@ public class EntidadBeneficiaria implements Notificable {
     return !ubicacionIntentada && direccion != null && !direccion.isBlank();
   }
 
-  public void ubicar(double latitud, double longitud) {
-    if (latitud < -90 || latitud > 90 || longitud < -180 || longitud > 180) {
-      throw new IllegalArgumentException("Coordenadas fuera de rango.");
-    }
-    this.latitud = latitud;
-    this.longitud = longitud;
+  public void ubicar(Coordenadas coordenadas) {
+    this.coordenadas = Objects.requireNonNull(coordenadas, "coordenadas");
     this.ubicacionIntentada = true;
   }
 
   /** La dirección no se pudo ubicar: no se reintenta hasta que cambie. */
   public void marcarSinUbicacion() {
-    this.latitud = null;
-    this.longitud = null;
+    this.coordenadas = null;
     this.ubicacionIntentada = true;
   }
 
@@ -188,8 +182,7 @@ public class EntidadBeneficiaria implements Notificable {
     this.razonSocial = razonSocial;
     if (!Objects.equals(this.direccion, direccion)) {
       // Otra dirección, otra ubicación: se vuelve a geocodificar.
-      this.latitud = null;
-      this.longitud = null;
+      this.coordenadas = null;
       this.ubicacionIntentada = false;
     }
     this.direccion = direccion;

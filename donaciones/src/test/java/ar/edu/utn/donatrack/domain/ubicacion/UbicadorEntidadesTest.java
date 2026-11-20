@@ -10,6 +10,7 @@ import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.Javalin;
 import java.net.http.HttpClient;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -49,9 +50,40 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
     assertEquals(0, ubicador.ubicarPendientes(), "la segunda pasada no repite");
 
     entityManager().clear();
-    assertEquals(-34.598, find(EntidadBeneficiaria.class, encontrada).getLatitud().orElseThrow());
+    assertEquals(
+        Optional.of(new Coordenadas(-34.598, -58.420)),
+        find(EntidadBeneficiaria.class, encontrada).getCoordenadas());
     assertFalse(find(EntidadBeneficiaria.class, perdida).estaUbicada());
+    assertEquals(Optional.empty(), find(EntidadBeneficiaria.class, perdida).getCoordenadas());
+    assertFalse(find(EntidadBeneficiaria.class, perdida).faltaUbicar());
     assertEquals(2, consultadas.size());
+  }
+
+  @Test
+  void lasCoordenadasSeGuardanEnLasColumnasLatitudYLongitud() {
+    // Si se renombraran los campos del embeddable, hbm2ddl=update crearía columnas nuevas vacías y
+    // todas las entidades volverían a geocodificarse: las columnas existentes no pueden cambiar.
+    Long ubicada = guardar("Comedor", "Av. Medrano 951, CABA");
+    Long perdida = guardar("Merendero", "Calle que no existe 0");
+    new UbicadorEntidades(
+            direccion ->
+                direccion.startsWith("Av. Medrano")
+                    ? Optional.of(new Coordenadas(-34.598, -58.420))
+                    : Optional.empty(),
+            0)
+        .ubicarPendientes();
+
+    assertEquals(List.of(-34.598, -58.420, true), columnas(ubicada));
+    assertEquals(Arrays.asList(null, null, true), columnas(perdida));
+  }
+
+  @Test
+  void ubicarExigeCoordenadas() {
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria("Comedor", "Calle 1", "11");
+
+    assertThrows(NullPointerException.class, () -> entidad.ubicar(null));
+    assertFalse(entidad.estaUbicada());
+    assertTrue(entidad.faltaUbicar());
   }
 
   @Test
@@ -71,12 +103,24 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
   @Test
   void cambiarLaDireccionObligaAUbicarDeNuevo() {
     EntidadBeneficiaria entidad = new EntidadBeneficiaria("Comedor", "Calle 1", "11");
-    entidad.ubicar(-34.6, -58.4);
+    entidad.ubicar(new Coordenadas(-34.6, -58.4));
 
     entidad.actualizarDatos("Comedor", "Calle 2", "11", List.of());
 
     assertTrue(entidad.faltaUbicar());
     assertFalse(entidad.estaUbicada());
+    assertEquals(Optional.empty(), entidad.getCoordenadas());
+  }
+
+  @Test
+  void conservarLaDireccionConservaLaUbicacion() {
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria("Comedor", "Calle 1", "11");
+    entidad.ubicar(new Coordenadas(-34.6, -58.4));
+
+    entidad.actualizarDatos("Comedor nuevo", "Calle 1", "22", List.of());
+
+    assertFalse(entidad.faltaUbicar());
+    assertEquals(Optional.of(new Coordenadas(-34.6, -58.4)), entidad.getCoordenadas());
   }
 
   @Test
@@ -91,9 +135,13 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
                   pedidos.add(ctx.header("User-Agent"));
                   ctx.contentType("application/json")
                       .result(
-                          "Medrano".equals(ctx.queryParam("q"))
-                              ? "[{\"lat\":\"-34.598\",\"lon\":\"-58.420\"}]"
-                              : "[]");
+                          switch (ctx.queryParam("q")) {
+                            case "Medrano" -> "[{\"lat\":\"-34.598\",\"lon\":\"-58.420\"}]";
+                            case "SinLat" -> "[{\"lon\":\"-58.420\"}]";
+                            case "SinLon" -> "[{\"lat\":\"-34.598\"}]";
+                            case "Ilegible" -> "[{\"lat\":\"norte\",\"lon\":\"-58.420\"}]";
+                            default -> "[]";
+                          });
                 })
             .start(0);
     try {
@@ -105,6 +153,10 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
           Optional.of(new Coordenadas(-34.598, -58.420)), geocodificador.ubicar("Medrano"));
       assertEquals(Optional.empty(), geocodificador.ubicar("Nada"));
       assertEquals("Medrano|ar", pedidos.get(0));
+      // Un campo faltante o ilegible no puede convertirse en el punto (0, 0).
+      assertEquals(Optional.empty(), geocodificador.ubicar("SinLat"));
+      assertEquals(Optional.empty(), geocodificador.ubicar("SinLon"));
+      assertEquals(Optional.empty(), geocodificador.ubicar("Ilegible"));
       assertTrue(pedidos.get(1).startsWith("DonaTrack/"), "Nominatim exige identificarse");
     } finally {
       nominatim.stop();
@@ -122,6 +174,19 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
     } finally {
       caido.stop();
     }
+  }
+
+  private List<Object> columnas(Long id) {
+    entityManager().clear();
+    Object[] fila =
+        (Object[])
+            entityManager()
+                .createNativeQuery(
+                    "select latitud, longitud, ubicacionIntentada from EntidadBeneficiaria"
+                        + " where id = ?1")
+                .setParameter(1, id)
+                .getSingleResult();
+    return Arrays.asList(fila);
   }
 
   private Long guardar(String nombre, String direccion) {

@@ -54,9 +54,7 @@ public class UbicadorEntidades implements WithSimplePersistenceUnit {
         return ubicadas;
       }
       withTransaction(
-          () ->
-              coordenadas.ifPresentOrElse(
-                  c -> entidad.ubicar(c.latitud(), c.longitud()), entidad::marcarSinUbicacion));
+          () -> coordenadas.ifPresentOrElse(entidad::ubicar, entidad::marcarSinUbicacion));
       if (coordenadas.isPresent()) {
         ubicadas++;
       }

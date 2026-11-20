@@ -68,7 +68,7 @@ public final class AdminEntidadesController {
       String cuentaClase) {}
 
   private static Fila fila(EntidadBeneficiaria entidad, boolean tieneCuenta) {
-    boolean ubicada = entidad.getLatitud().isPresent() && entidad.getLongitud().isPresent();
+    boolean ubicada = entidad.estaUbicada();
     return new Fila(
         entidad.getRazonSocial(),
         entidad.getDireccion(),

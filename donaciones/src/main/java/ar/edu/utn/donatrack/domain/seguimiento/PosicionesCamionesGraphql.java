@@ -1,5 +1,6 @@
 package ar.edu.utn.donatrack.domain.seguimiento;
 
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -75,15 +76,30 @@ public class PosicionesCamionesGraphql implements PosicionesCamiones {
       }
       return Optional.of(
           new PosicionCamion(
-              patente,
-              posicion.path("latitud").asDouble(),
-              posicion.path("longitud").asDouble(),
-              posicion.path("actualizadaEn").asText(null)));
+              patente, coordenadas(posicion), posicion.path("actualizadaEn").asText(null)));
     } catch (IOException e) {
       throw new LogisticaNoDisponibleException("No se pudo consultar a logística", e);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new LogisticaNoDisponibleException("Se interrumpió la consulta a logística", e);
+    }
+  }
+
+  /**
+   * El contrato declara latitud y longitud como {@code Float!}: si faltan, la respuesta está rota.
+   * Leerlas con {@code asDouble()} las convertiría en el punto (0, 0).
+   */
+  private static Coordenadas coordenadas(JsonNode posicion) {
+    JsonNode latitud = posicion.path("latitud");
+    JsonNode longitud = posicion.path("longitud");
+    if (!latitud.isNumber() || !longitud.isNumber()) {
+      throw new LogisticaNoDisponibleException("Logística informó una posición sin coordenadas");
+    }
+    try {
+      return new Coordenadas(latitud.asDouble(), longitud.asDouble());
+    } catch (IllegalArgumentException e) {
+      throw new LogisticaNoDisponibleException(
+          "Logística informó una posición inválida: " + e.getMessage());
     }
   }
 }

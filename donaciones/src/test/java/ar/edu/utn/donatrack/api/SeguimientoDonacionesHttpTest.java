@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.BaseDePrueba;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -47,7 +48,7 @@ class SeguimientoDonacionesHttpTest implements WithSimplePersistenceUnit {
                 patente ->
                     PATENTE.equals(patente)
                         ? Optional.of(
-                            new PosicionCamion(patente, -34.6, -58.4, "2026-09-11T11:59:00"))
+                            new PosicionCamion(patente, new Coordenadas(-34.6, -58.4), "2026-09-11T11:59:00"))
                         : Optional.empty())
             .start(0);
     baseUrl = "http://localhost:" + app.port();

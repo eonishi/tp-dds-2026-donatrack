@@ -91,8 +91,8 @@ public final class PaginasPublicasController {
                   EntidadBeneficiaria entidad = lista.get(0).getEntidadBeneficiaria();
                   return new MarcadorEntregas(
                       entidad.getRazonSocial(),
-                      entidad.getLatitud().orElseThrow(),
-                      entidad.getLongitud().orElseThrow(),
+                      entidad.getCoordenadas().orElseThrow().latitud(),
+                      entidad.getCoordenadas().orElseThrow().longitud(),
                       lista.stream()
                           .map(PaginasPublicasController::entregaPublica)
                           .sorted(Comparator.comparing(EntregaPublica::orden).reversed())

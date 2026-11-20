@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
@@ -49,6 +50,9 @@ class PosicionesCamionesGraphqlTest {
           "{\"data\":{\"posicion\":{\"patente\":\"AB123CD\",\"latitud\":-34.6,"
               + "\"longitud\":-58.4,\"actualizadaEn\":\"2026-09-11T11:59\"}}}";
       case "SINLECTURAS" -> "{\"data\":{\"posicion\":null}}";
+      case "SINLATITUD" ->
+          "{\"data\":{\"posicion\":{\"patente\":\"SINLATITUD\","
+              + "\"longitud\":-58.4,\"actualizadaEn\":\"2026-09-11T11:59\"}}}";
       case "NOEXISTE" ->
           "{\"data\":{\"posicion\":null},\"errors\":[{\"message\":\"Camión no encontrado\","
               + "\"extensions\":{\"codigo\":\"NO_ENCONTRADO\"}}]}";
@@ -62,8 +66,7 @@ class PosicionesCamionesGraphqlTest {
   void leeLaPosicionYMandaLaClaveInterna() {
     PosicionCamion posicion = cliente.ultimaPosicion("AB123CD").orElseThrow();
 
-    assertEquals(-34.6, posicion.latitud());
-    assertEquals(-58.4, posicion.longitud());
+    assertEquals(new Coordenadas(-34.6, -58.4), posicion.coordenadas());
     assertEquals("2026-09-11T11:59", posicion.actualizadaEn());
     assertEquals("clave", autorizacionRecibida.get());
   }
@@ -72,6 +75,11 @@ class PosicionesCamionesGraphqlTest {
   void unCamionSinLecturasOQueLogisticaNoConoceNoTienePosicion() {
     assertTrue(cliente.ultimaPosicion("SINLECTURAS").isEmpty());
     assertTrue(cliente.ultimaPosicion("NOEXISTE").isEmpty());
+  }
+
+  @Test
+  void unaPosicionSinLatitudNoSeLeeComoElPuntoCeroCero() {
+    assertThrows(LogisticaNoDisponibleException.class, () -> cliente.ultimaPosicion("SINLATITUD"));
   }
 
   @Test

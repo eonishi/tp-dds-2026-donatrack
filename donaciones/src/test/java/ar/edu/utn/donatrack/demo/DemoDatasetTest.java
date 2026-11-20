@@ -178,7 +178,9 @@ class DemoDatasetTest implements WithSimplePersistenceUnit {
                 plate ->
                     java.util.Optional.of(
                         new ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion(
-                            plate, -34.5985, -58.4201, "2026-11-07T10:15:00")))
+                            plate,
+                            new ar.edu.utn.donatrack.domain.ubicacion.Coordenadas(-34.5985, -58.4201),
+                            "2026-11-07T10:15:00")))
             .start(0);
     try {
       String base = "http://localhost:" + app.port();

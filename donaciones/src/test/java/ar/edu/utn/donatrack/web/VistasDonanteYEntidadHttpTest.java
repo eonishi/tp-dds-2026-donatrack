@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.EscenarioHttp;
@@ -39,7 +40,8 @@ class VistasDonanteYEntidadHttpTest {
                 patente ->
                     EscenarioHttp.PATENTE.equals(patente)
                         ? Optional.of(
-                            new PosicionCamion(patente, -34.62, -58.44, "2026-11-06T10:15:00"))
+                            new PosicionCamion(
+                                patente, new Coordenadas(-34.62, -58.44), "2026-11-06T10:15:00"))
                         : Optional.empty(),
                 new FlotaEnMemoria())
             .start(0);

@@ -4,6 +4,7 @@ import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
 import ar.edu.utn.donatrack.domain.donaciones.Donacion;
 import ar.edu.utn.donatrack.domain.seguimiento.LogisticaNoDisponibleException;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
+import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -62,15 +63,17 @@ public final class Seguimiento {
                 }
               }
               EntidadBeneficiaria entidad = d.getEntidadBeneficiaria();
+              Optional<Coordenadas> destino =
+                  entidad == null ? Optional.empty() : entidad.getCoordenadas();
               return new Entrega(
                   d.getId().toString(),
                   Formato.bienes(d),
                   entidad == null ? "" : entidad.getRazonSocial(),
-                  entidad == null ? null : entidad.getLatitud().orElse(null),
-                  entidad == null ? null : entidad.getLongitud().orElse(null),
+                  destino.map(Coordenadas::latitud).orElse(null),
+                  destino.map(Coordenadas::longitud).orElse(null),
                   patente,
-                  posicion.map(PosicionCamion::latitud).orElse(null),
-                  posicion.map(PosicionCamion::longitud).orElse(null),
+                  posicion.map(p -> p.coordenadas().latitud()).orElse(null),
+                  posicion.map(p -> p.coordenadas().longitud()).orElse(null),
                   posicion.map(PosicionCamion::actualizadaEn).map(Seguimiento::hora).orElse(null),
                   aviso);
             })
