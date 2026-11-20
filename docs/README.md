@@ -210,7 +210,7 @@ y el modelo relacional en [`DER-fisico.md`](./DER-fisico.md).
 | Cambio | Para qué vista |
 |---|---|
 | `Notificacion` conoce a su **titular** (`Notificable`). `BandejaNotificaciones` y `AvisoBandeja` guardan los avisos de cada donante y cada entidad. | Avisos de donante y entidad (#49, #54) |
-| `EntidadBeneficiaria` tiene `latitud` y `longitud`, que completa `UbicadorEntidades` con un `Geocodificador`. | Mapas (#43, #50, #55) |
+| `EntidadBeneficiaria` tiene `Coordenadas` (embebidas en las columnas `latitud` y `longitud`), que completa `UbicadorEntidades` con un `Geocodificador`. | Mapas (#43, #50, #55) |
 | `Donacion.fotos` guarda las URLs públicas de las fotos de recepción. | Confirmación con fotos (#53) |
 | `Usuario` admite una cuenta **pendiente de activación**, que crea la importación CSV y la persona activa con su documento. | Importación de donantes (#60) |
 | `PersonaHumana` ya no tiene `edad`. | Ver [Justificaciones 4.8](Justificaciones.md) |

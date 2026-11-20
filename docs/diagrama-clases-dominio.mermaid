@@ -119,12 +119,12 @@ classDiagram
             -necesidadesExtraordinarias: List~Necesidad~
             -necesidadesRecurrentes: List~NecesidadRecurrente~
             -correos: List~CorreoElectronico~
-            -latitud: Double
-            -longitud: Double
+            -coordenadas: Coordenadas [0..1]
             -ubicacionIntentada: boolean
             +aplicarDonacionRecibida(donacion: Donacion)
             +tieneNecesidadCompatible(donacion: Donacion) boolean
-            +ubicar(latitud: double, longitud: double)
+            +ubicar(coordenadas: Coordenadas)
+            +estaUbicada() boolean
             +marcarSinUbicacion()
             +faltaUbicar() boolean
             +agregarNecesidadExtraordinaria(n: Necesidad)
@@ -264,7 +264,7 @@ classDiagram
 
     %% ─────────────────────────── Monitoreo ───────────────────────────
     namespace monitoreo {
-        class Coordenada {
+        class CoordenadasMonitoreo["Coordenadas"] {
             <<record>>
             -latitud: double
             -longitud: double
@@ -272,7 +272,7 @@ classDiagram
         class LecturaPosicion {
             <<record>>
             -camion: Camion
-            -coordenada: Coordenada
+            -coordenadas: Coordenadas
             -velocidad: double
             -timestamp: LocalDateTime
         }
@@ -340,9 +340,11 @@ classDiagram
     %% ─────────────────────────── Ubicación (entrega 4) ───────────────────────────
     namespace ubicacion {
         class Coordenadas {
-            <<valueObject>>
-            +latitud: double
-            +longitud: double
+            <<embeddable>>
+            -latitud: double
+            -longitud: double
+            +latitud() double
+            +longitud() double
         }
         class Geocodificador {
             <<interface>>
@@ -415,7 +417,7 @@ classDiagram
 
     %% monitoreo
     LecturaPosicion o-- Camion : camion
-    LecturaPosicion *-- Coordenada : coordenada
+    LecturaPosicion *-- CoordenadasMonitoreo : coordenadas
 
     %% notificaciones
     Donante ..|> Notificable
@@ -440,4 +442,5 @@ classDiagram
 
     %% ubicación
     Geocodificador ..> Coordenadas : devuelve
+    EntidadBeneficiaria *-- "0..1" Coordenadas : coordenadas (embebidas)
     Geocodificador ..> EntidadBeneficiaria : ubica (por su dirección)

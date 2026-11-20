@@ -17,11 +17,11 @@ classDiagram
     class LecturaPosicion {
         <<record>>
         -camion: Camion
-        -coordenada: Coordenada
+        -coordenadas: Coordenadas
         -velocidad: double
         -timestamp: LocalDateTime
     }
-    class Coordenada {
+    class Coordenadas {
         <<record>>
         -latitud: double
         -longitud: double
@@ -53,7 +53,7 @@ classDiagram
 
     MonitorRutas ..> LecturaPosicion : procesar()
     LecturaPosicion o-- Camion : camion
-    LecturaPosicion *-- Coordenada : coordenada
+    LecturaPosicion *-- Coordenadas : coordenadas
     MonitorRutas ..> RutaRepository : correlaciona ruta activa
     Ruta *-- Camion : camion
     Ruta *-- "*" Destino : destinos

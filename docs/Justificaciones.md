@@ -140,7 +140,9 @@ fotos de 5 MB cada una, y la clave de servicio de Supabase nunca llega al navega
 ### 4.3 Ubicación de las entidades por geocodificación (#43, #50 y #55)
 **Necesidad:** los mapas necesitan coordenadas, y las entidades solo tenían la dirección escrita.
 
-**Decisión:** `EntidadBeneficiaria` guarda `latitud` y `longitud`. Las completa `UbicadorEntidades`,
+**Decisión:** `EntidadBeneficiaria` guarda sus `Coordenadas`, un value object embebido en las columnas
+`latitud` y `longitud`. Valida que ambos valores sean finitos y estén en rango WGS84, y es null
+mientras la entidad no está ubicada. Las completa `UbicadorEntidades`,
 una tarea en segundo plano que convierte la dirección con Nominatim (OpenStreetMap). Corre cada
 minuto y hace a lo sumo un pedido por segundo.
 
@@ -153,6 +155,10 @@ la pasada siguiente.
   pasada.
 * Si Nominatim no responde, se reintenta en la próxima pasada.
 * Si la entidad cambia la dirección, se vuelve a ubicar.
+
+**Por qué una clase y no un `record`:** Hibernate 5.6 no puede embeber records. Cada servicio tiene
+su propio `Coordenadas`, con las mismas invariantes; entre servicios viaja como JSON o GraphQL. El
+detalle está en `docs/coordenadas.md`.
 
 **Alternativa descartada:** que la entidad marque su ubicación en un mapa al registrarse. Es más
 preciso, pero suma un paso al registro.
