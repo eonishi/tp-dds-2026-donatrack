@@ -198,7 +198,7 @@ class VistasAdminHttpTest {
         "TipoPersona,TipoDoc,Documento,Nombre/Razón Social,Email,Teléfono\n"
             + "JURIDICA,CUIT,30-52235350-3,Santa Fe Industrial,santafe@example.org,\n";
     escenario.subir(
-        "/admin/importar",
+        "/importaciones",
         List.of(
             new Archivo(
                 "archivo", "donantes.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))),
