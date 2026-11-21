@@ -260,8 +260,7 @@ class SeguimientoDonacionesHttpTest implements WithSimplePersistenceUnit {
     asignar(donacion, entidad);
     assertEquals(
         200,
-        cambioMasivo(
-                "[{\"idDonacion\":\"" + donacion + "\",\"estado\":\"LISTA_PARA_ENTREGAR\"}]")
+        cambioMasivo("[{\"idDonacion\":\"" + donacion + "\",\"estado\":\"LISTA_PARA_ENTREGAR\"}]")
             .statusCode());
     HttpResponse<String> inicio =
         cambioMasivo(

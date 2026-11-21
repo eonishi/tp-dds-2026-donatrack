@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
 import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
@@ -228,7 +229,9 @@ class DonacionesHttpTest {
 
   @Test
   void lasPosicionesDelDetalleTraenElCamionYElDestino() throws Exception {
-    new UbicadorEntidades(direccion -> Optional.of(ApiDePrueba.UBICACION), 0).ubicarPendientes();
+    new UbicadorEntidades(
+            new BeneficiariosRepository(), direccion -> Optional.of(ApiDePrueba.UBICACION), 0)
+        .ubicarPendientes();
 
     for (String cookie : new String[] {cookieSofia, cookieComedor, admin}) {
       HttpResponse<String> respuesta =

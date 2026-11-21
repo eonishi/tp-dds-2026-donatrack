@@ -65,6 +65,20 @@ public class BeneficiariosRepository implements WithSimplePersistenceUnit {
   }
 
   /**
+   * Entidades que todavía no se intentaron ubicar en el mapa (nuevas o con la dirección cambiada)
+   * y tienen dirección.
+   *
+   * @return las entidades pendientes de ubicar, sin límite
+   */
+  public List<EntidadBeneficiaria> pendientesDeUbicar() {
+    return createQuery(
+            "select e from EntidadBeneficiaria e where e.ubicacionIntentada = false"
+                + " and e.direccion is not null",
+            EntidadBeneficiaria.class)
+        .getResultList();
+  }
+
+  /**
    * Elimina la entidad beneficiaria indicada junto con sus necesidades y sus correos. Si no existe,
    * no hace nada.
    *

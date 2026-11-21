@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionCamion;
 import ar.edu.utn.donatrack.domain.ubicacion.Coordenadas;
 import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
@@ -100,7 +101,9 @@ class VistasDonanteYEntidadHttpTest {
   void laDonanteSigueElCamionConSuUbicacionYElDestino() throws Exception {
     UUID arroz = escenario.crearDonacion(sofia, "Arroz");
     escenario.llevarATraslado(arroz, comedor);
-    new UbicadorEntidades(direccion -> Optional.of(ApiDePrueba.UBICACION), 0).ubicarPendientes();
+    new UbicadorEntidades(
+            new BeneficiariosRepository(), direccion -> Optional.of(ApiDePrueba.UBICACION), 0)
+        .ubicarPendientes();
 
     HttpResponse<String> pagina = escenario.get("/seguimiento", cookieSofia);
     assertEquals(200, pagina.statusCode());
@@ -114,8 +117,7 @@ class VistasDonanteYEntidadHttpTest {
     assertEquals(-34.62, entrega.get("posicion").get("latitud").asDouble());
     assertEquals(-58.44, entrega.get("posicion").get("longitud").asDouble());
     assertEquals("06/11/2026 10:15", entrega.get("actualizadaEn").asText());
-    assertEquals(
-        ApiDePrueba.UBICACION.latitud(), entrega.get("destino").get("latitud").asDouble());
+    assertEquals(ApiDePrueba.UBICACION.latitud(), entrega.get("destino").get("latitud").asDouble());
     assertEquals(
         ApiDePrueba.UBICACION.longitud(), entrega.get("destino").get("longitud").asDouble());
     assertFalse(entrega.has("latitud") || entrega.has("destinoLatitud"), "sin campos planos");
@@ -177,7 +179,9 @@ class VistasDonanteYEntidadHttpTest {
             .statusCode());
 
     assertEquals(0, escenario.leer(escenario.get("/entregas/mapa", "")).size(), "sin ubicar aún");
-    new UbicadorEntidades(direccion -> Optional.of(ApiDePrueba.UBICACION), 0).ubicarPendientes();
+    new UbicadorEntidades(
+            new BeneficiariosRepository(), direccion -> Optional.of(ApiDePrueba.UBICACION), 0)
+        .ubicarPendientes();
 
     HttpResponse<String> mapa = escenario.get("/entregas/mapa", "");
     JsonNode marcadores = escenario.leer(mapa);

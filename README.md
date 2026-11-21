@@ -136,7 +136,7 @@ frecuencia que se configure fuera del código.
 | --- | --- | --- |
 | `donaciones` | `ar.edu.utn.donatrack.schedules.MatchmakingRunner` | Genera las propuestas de asignación del matchmaking para la fecha actual. |
 | `donaciones` | `ar.edu.utn.donatrack.schedules.AusenciaDonantesRunner` | Notifica a las personas donantes sin interacción en los últimos 20 días. |
-| `donaciones` | `ar.edu.utn.donatrack.schedules.UbicacionEntidadesRunner` | Ubica en el mapa hasta 30 entidades nuevas o con dirección cambiada (geocodificación con Nominatim, un pedido por segundo). |
+| `donaciones` | `ar.edu.utn.donatrack.schedules.UbicacionEntidadesRunner` | Ubica en el mapa todas las entidades nuevas o con dirección cambiada (geocodificación con Nominatim, un pedido cada 2 segundos). |
 | `logistica` | `ar.edu.utn.donatrack.logistica.schedules.PlanificacionRutasRunner` | Envía al planificador de rutas las donaciones con asignación realizada (rutas del día siguiente). |
 
 Ejecución manual (arma el classpath del módulo):
@@ -157,13 +157,16 @@ cada minuto):
 0 3 * * * cd /ruta/a/tp-dds-2026-donatrack && java -cp "donaciones/target/classes:$(cat donaciones/target/cp.txt)" ar.edu.utn.donatrack.schedules.MatchmakingRunner
 0 4 * * * cd /ruta/a/tp-dds-2026-donatrack && java -cp "logistica/target/classes:$(cat logistica/target/cp.txt)" ar.edu.utn.donatrack.logistica.schedules.PlanificacionRutasRunner
 0 9 * * * cd /ruta/a/tp-dds-2026-donatrack && java -cp "donaciones/target/classes:$(cat donaciones/target/cp.txt)" ar.edu.utn.donatrack.schedules.AusenciaDonantesRunner
-* * * * * cd /ruta/a/tp-dds-2026-donatrack && java -cp "donaciones/target/classes:$(cat donaciones/target/cp.txt)" ar.edu.utn.donatrack.schedules.UbicacionEntidadesRunner
+* * * * * cd /ruta/a/tp-dds-2026-donatrack && flock -n /tmp/ubicacion-entidades.lock java -cp "donaciones/target/classes:$(cat donaciones/target/cp.txt)" ar.edu.utn.donatrack.schedules.UbicacionEntidadesRunner
 ```
 
 El horario, la frecuencia y los reintentos pertenecen al planificador externo. Ningún proceso HTTP
 corre tareas periódicas: la ubicación de entidades en el mapa también es un programa de
 `schedules`, que conviene invocar seguido (por ejemplo, cada minuto) para que una entidad nueva
-aparezca pronto en los mapas.
+aparezca pronto en los mapas. Como una pasada ubica todas las pendientes con un pedido cada 2
+segundos, puede durar más que el intervalo: `flock -n` evita que dos corridas se superpongan y
+consulten a Nominatim por las mismas entidades (si hay una en curso, la nueva termina sin hacer
+nada).
 
 ## Fotos de recepción (Supabase Storage)
 

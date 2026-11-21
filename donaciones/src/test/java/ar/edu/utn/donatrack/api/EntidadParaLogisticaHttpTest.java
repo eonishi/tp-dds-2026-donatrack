@@ -3,6 +3,7 @@ package ar.edu.utn.donatrack.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
 import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
 import ar.edu.utn.donatrack.testsupport.ApiDePrueba;
 import ar.edu.utn.donatrack.testsupport.EscenarioHttp;
@@ -45,7 +46,9 @@ class EntidadParaLogisticaHttpTest {
 
   @Test
   void logisticaLeeLaEntidadCompletaConSusCoordenadas() throws Exception {
-    new UbicadorEntidades(direccion -> Optional.of(ApiDePrueba.UBICACION), 0).ubicarPendientes();
+    new UbicadorEntidades(
+            new BeneficiariosRepository(), direccion -> Optional.of(ApiDePrueba.UBICACION), 0)
+        .ubicarPendientes();
 
     HttpResponse<String> response =
         escenario.interno("GET", "/api/v1/beneficiarias/" + comedor, null);
@@ -76,8 +79,7 @@ class EntidadParaLogisticaHttpTest {
 
   @Test
   void unaEntidadInexistenteDa404() throws Exception {
-    assertEquals(
-        404, escenario.interno("GET", "/api/v1/beneficiarias/999999", null).statusCode());
+    assertEquals(404, escenario.interno("GET", "/api/v1/beneficiarias/999999", null).statusCode());
   }
 
   @Test

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import ar.edu.utn.donatrack.domain.beneficiarios.BeneficiariosRepository;
 import ar.edu.utn.donatrack.domain.beneficiarios.EntidadBeneficiaria;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.Javalin;
@@ -44,11 +45,13 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
               ? Optional.of(new Coordenadas(-34.598, -58.420))
               : Optional.empty();
         };
-    UbicadorEntidades ubicador = new UbicadorEntidades(geocodificador, 0);
+    UbicadorEntidades ubicador =
+        new UbicadorEntidades(new BeneficiariosRepository(), geocodificador, 0);
 
-    assertEquals(1, ubicador.ubicarPendientes());
-    assertEquals(0, ubicador.ubicarPendientes(), "la segunda pasada no repite");
+    ubicador.ubicarPendientes();
+    ubicador.ubicarPendientes();
 
+    assertEquals(2, consultadas.size(), "la segunda pasada no repite");
     entityManager().clear();
     assertEquals(
         Optional.of(new Coordenadas(-34.598, -58.420)),
@@ -56,7 +59,23 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
     assertFalse(find(EntidadBeneficiaria.class, perdida).estaUbicada());
     assertEquals(Optional.empty(), find(EntidadBeneficiaria.class, perdida).getCoordenadas());
     assertFalse(find(EntidadBeneficiaria.class, perdida).faltaUbicar());
-    assertEquals(2, consultadas.size());
+  }
+
+  @Test
+  void unaPasadaUbicaTodasLasEntidadesPendientes() {
+    List<Long> ids = new ArrayList<>();
+    for (int i = 0; i < 31; i++) {
+      ids.add(guardar("Comedor " + i, "Av. Medrano " + i + ", CABA"));
+    }
+
+    new UbicadorEntidades(
+            new BeneficiariosRepository(),
+            direccion -> Optional.of(new Coordenadas(-34.598, -58.420)),
+            0)
+        .ubicarPendientes();
+
+    entityManager().clear();
+    assertTrue(ids.stream().allMatch(id -> find(EntidadBeneficiaria.class, id).estaUbicada()));
   }
 
   @Test
@@ -66,6 +85,7 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
     Long ubicada = guardar("Comedor", "Av. Medrano 951, CABA");
     Long perdida = guardar("Merendero", "Calle que no existe 0");
     new UbicadorEntidades(
+            new BeneficiariosRepository(),
             direccion ->
                 direccion.startsWith("Av. Medrano")
                     ? Optional.of(new Coordenadas(-34.598, -58.420))
@@ -90,6 +110,7 @@ class UbicadorEntidadesTest implements WithSimplePersistenceUnit {
   void siElServicioNoRespondeSeReintentaEnLaProximaPasada() {
     Long id = guardar("Comedor", "Av. Medrano 951, CABA");
     new UbicadorEntidades(
+            new BeneficiariosRepository(),
             direccion -> {
               throw new GeocodificacionNoDisponibleException("caído", null);
             },
