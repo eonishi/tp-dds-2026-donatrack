@@ -19,7 +19,6 @@ import ar.edu.utn.donatrack.domain.propuestas.ServicioMatchmakingDonaciones;
 import ar.edu.utn.donatrack.domain.propuestas.matchmaking.AlgoritmoCompatibilidadSemantica;
 import ar.edu.utn.donatrack.domain.propuestas.matchmaking.AlgoritmoPrioridadSubAtendidos;
 import ar.edu.utn.donatrack.domain.seguimiento.PosicionesCamiones;
-import ar.edu.utn.donatrack.domain.ubicacion.UbicadorEntidades;
 import ar.edu.utn.donatrack.security.AuthService;
 import ar.edu.utn.donatrack.security.ControlDeAcceso;
 import ar.edu.utn.donatrack.web.HandlebarsRenderer;
@@ -31,11 +30,8 @@ import io.javalin.config.SizeUnit;
 import io.javalin.http.staticfiles.Location;
 import java.time.Clock;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class DonaTrackServidor implements WithSimplePersistenceUnit {
-  private static final Logger LOGGER = LoggerFactory.getLogger(DonaTrackServidor.class);
 
   private DonaTrackServidor() {}
 
@@ -136,29 +132,7 @@ public final class DonaTrackServidor implements WithSimplePersistenceUnit {
     // Permisos: cada ruta declara sus roles al registrarse y este filtro los hace cumplir.
     app.beforeMatched(ctx -> ControlDeAcceso.verificar(ctx, authService));
 
-    java.util.concurrent.ScheduledExecutorService scheduler =
-        java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
-    // Ubica en el mapa las entidades nuevas o con dirección cambiada (un pedido por segundo).
-    UbicadorEntidades ubicador = new UbicadorEntidades(externos.geocodificador(), 1100);
-    scheduler.scheduleWithFixedDelay(
-        () -> {
-          try {
-            ubicador.ubicarPendientes();
-          } catch (RuntimeException e) {
-            LOGGER.warn("Falló la ubicación de entidades", e);
-          }
-        },
-        10,
-        60,
-        java.util.concurrent.TimeUnit.SECONDS);
-    app.events(
-        event -> {
-          event.serverStopping(
-              () -> {
-                scheduler.shutdownNow();
-                importador.detener();
-              });
-        });
+    app.events(event -> event.serverStopping(importador::detener));
 
     ApiExceptionHandler.register(app, clock);
     PaginasDeError.register(app, authService);

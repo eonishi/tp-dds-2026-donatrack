@@ -49,7 +49,7 @@ public final class ApiDePrueba {
 
   private static ServiciosExternos externos(
       PosicionesCamiones posicionesCamiones, FlotaEnMemoria flota) {
-    return new ServiciosExternos(posicionesCamiones, flota, direccion -> Optional.of(UBICACION));
+    return new ServiciosExternos(posicionesCamiones, flota);
   }
 
   private static ServicioNotificaciones notificacionesDescartadas(Clock clock) {

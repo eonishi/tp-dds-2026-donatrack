@@ -10,9 +10,10 @@ import org.slf4j.LoggerFactory;
 /**
  * Completa la ubicación de las entidades a partir de su dirección.
  *
- * <p>Corre en segundo plano y no en el alta, para que registrarse no dependa de un servicio externo
- * y para respetar el límite de Nominatim (un pedido por segundo): una entidad nueva aparece en los
- * mapas en la pasada siguiente.
+ * <p>No corre en el alta sino en pasadas que dispara un planificador externo (ver {@code
+ * UbicacionEntidadesRunner}), para que registrarse no dependa de un servicio externo y para
+ * respetar el límite de Nominatim (un pedido por segundo): una entidad nueva aparece en los mapas
+ * en la pasada siguiente.
  */
 public class UbicadorEntidades implements WithSimplePersistenceUnit {
   private static final Logger LOGGER = LoggerFactory.getLogger(UbicadorEntidades.class);

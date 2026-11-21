@@ -142,9 +142,10 @@ fotos de 5 MB cada una, y la clave de servicio de Supabase nunca llega al navega
 
 **Decisión:** `EntidadBeneficiaria` guarda sus `Coordenadas`, un value object embebido en las columnas
 `latitud` y `longitud`. Valida que ambos valores sean finitos y estén en rango WGS84, y es null
-mientras la entidad no está ubicada. Las completa `UbicadorEntidades`,
-una tarea en segundo plano que convierte la dirección con Nominatim (OpenStreetMap). Corre cada
-minuto y hace a lo sumo un pedido por segundo.
+mientras la entidad no está ubicada. Las completa `UbicadorEntidades`, que convierte la dirección
+con Nominatim (OpenStreetMap) y hace a lo sumo un pedido por segundo. Lo ejecuta
+`UbicacionEntidadesRunner` (paquete `schedules`), un programa autónomo que invoca un planificador
+externo (cronjob), por ejemplo cada minuto; no corre dentro del proceso HTTP (ver 4.7).
 
 **Por qué en segundo plano y no al registrarse:** registrarse no tiene que depender de un servicio
 externo, y Nominatim no admite más de un pedido por segundo. Una entidad nueva aparece en el mapa en
@@ -203,7 +204,8 @@ logística), un programa autónomo que invoca un planificador externo (cronjob) 
 carga. El horario, la zona horaria y los reintentos se configuran en el planificador externo, no en
 el código. Lo mismo vale para el aviso por ausencia de donantes (`AusenciaDonantesRunner`) y para
 el control de vencimiento (`VencimientoDonacionesRunner`), que pasa a `VENCIDA` las donaciones
-`EN_DEPOSITO` cuya fecha de vencimiento es anterior al día de ejecución.
+`EN_DEPOSITO` cuya fecha de vencimiento es anterior al día de ejecución, y para la ubicación de
+entidades en el mapa (`UbicacionEntidadesRunner`).
 
 ### 4.8 Sin edad en la persona humana
 El enunciado 1 pide la edad de la persona humana. El equipo decidió no pedirla: no la usa ningún
