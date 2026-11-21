@@ -10,9 +10,10 @@ import java.util.UUID;
 /**
  * Repositorio de gestión de rutas respaldado por JPA.
  *
- * <p>Sigue el patrón de {@link CamionRepository}: las escrituras requieren una transacción activa
- * del llamador (el caso de uso), el repositorio nunca abre ni confirma una transacción por su
- * cuenta; las lecturas se resuelven con consultas simples, sin transacción explícita.
+ * <p>Sigue el patrón de {@link ar.edu.utn.donatrack.logistica.domain.flota.CamionRepository}: las
+ * escrituras requieren una transacción activa del llamador (el caso de uso), el repositorio nunca
+ * abre ni confirma una transacción por su cuenta; las lecturas se resuelven con consultas simples,
+ * sin transacción explícita.
  */
 public class RutaRepository implements WithSimplePersistenceUnit {
 

@@ -64,7 +64,7 @@ Así la interfaz usa el mismo dominio que la API, sin duplicar reglas, y la sesi
 * Las llamadas de logística **hacia** donaciones (`DonacionesRemotasImpl`) siguen en REST: el requerimiento habla de las comunicaciones con el servicio extraído (logística), y donaciones no lo es.
 
 **Consecuencias:**
-* GraphQL usa un solo endpoint, así que el filtro HTTP ya no puede decidir permisos por URL: solo valida que haya credenciales, y cada resolver decide quién puede usar su operación (ver `logistica.graphql.Acceso`).
+* GraphQL usa un solo endpoint, así que el filtro HTTP ya no puede decidir permisos por URL: solo valida que haya credenciales, y cada resolver decide quién puede usar su operación (ver `logistica.api.graphql.Acceso`).
 * Los errores de negocio vuelven con código 200 dentro de `errors`, con `extensions.codigo` (`NO_ENCONTRADO`, `DATOS_INVALIDOS`, `PROHIBIDO`). Las credenciales faltantes o inválidas siguen siendo 401 y 403.
 
 ### 1.4 Envío Inmediato de Notificaciones (Sin Estado ni Cola en Memoria)
