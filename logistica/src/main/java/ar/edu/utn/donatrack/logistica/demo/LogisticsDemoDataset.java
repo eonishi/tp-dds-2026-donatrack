@@ -1,14 +1,14 @@
 package ar.edu.utn.donatrack.logistica.demo;
 
-import ar.edu.utn.donatrack.logistica.Camion;
-import ar.edu.utn.donatrack.logistica.CamionRepository;
-import ar.edu.utn.donatrack.logistica.Repartidor;
-import ar.edu.utn.donatrack.logistica.RepartidorRepository;
-import ar.edu.utn.donatrack.logistica.Ruta;
-import ar.edu.utn.donatrack.logistica.RutaRepository;
-import ar.edu.utn.donatrack.logistica.monitoreo.Coordenadas;
-import ar.edu.utn.donatrack.logistica.monitoreo.LecturaPosicion;
-import ar.edu.utn.donatrack.logistica.monitoreo.MonitorRutas;
+import ar.edu.utn.donatrack.logistica.domain.flota.Camion;
+import ar.edu.utn.donatrack.logistica.domain.flota.CamionRepository;
+import ar.edu.utn.donatrack.logistica.domain.flota.Repartidor;
+import ar.edu.utn.donatrack.logistica.domain.flota.RepartidorRepository;
+import ar.edu.utn.donatrack.logistica.domain.monitoreo.Coordenadas;
+import ar.edu.utn.donatrack.logistica.domain.monitoreo.LecturaPosicion;
+import ar.edu.utn.donatrack.logistica.domain.monitoreo.MonitorRutas;
+import ar.edu.utn.donatrack.logistica.domain.rutas.Ruta;
+import ar.edu.utn.donatrack.logistica.domain.rutas.RutaRepository;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import java.time.Clock;
 import java.time.LocalDateTime;

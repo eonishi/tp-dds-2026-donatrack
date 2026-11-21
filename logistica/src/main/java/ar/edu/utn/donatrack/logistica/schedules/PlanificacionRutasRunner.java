@@ -1,13 +1,13 @@
 package ar.edu.utn.donatrack.logistica.schedules;
 
-import ar.edu.utn.donatrack.logistica.CamionRepository;
-import ar.edu.utn.donatrack.logistica.ConfiguracionBase;
-import ar.edu.utn.donatrack.logistica.RutaRepository;
-import ar.edu.utn.donatrack.logistica.planificacion.DonacionesRemotas;
-import ar.edu.utn.donatrack.logistica.planificacion.DonacionesRemotasImpl;
-import ar.edu.utn.donatrack.logistica.planificacion.PlanificadorRutas;
-import ar.edu.utn.donatrack.logistica.planificacion.PlanificadorRutasHttp;
-import ar.edu.utn.donatrack.logistica.planificacion.ServicioPlanificacionRutas;
+import ar.edu.utn.donatrack.logistica.app.ConfiguracionBase;
+import ar.edu.utn.donatrack.logistica.domain.flota.CamionRepository;
+import ar.edu.utn.donatrack.logistica.domain.planificacion.DonacionesRemotas;
+import ar.edu.utn.donatrack.logistica.domain.planificacion.DonacionesRemotasImpl;
+import ar.edu.utn.donatrack.logistica.domain.planificacion.PlanificadorRutas;
+import ar.edu.utn.donatrack.logistica.domain.planificacion.PlanificadorRutasHttp;
+import ar.edu.utn.donatrack.logistica.domain.planificacion.ServicioPlanificacionRutas;
+import ar.edu.utn.donatrack.logistica.domain.rutas.RutaRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.http.HttpClient;
 import org.slf4j.Logger;

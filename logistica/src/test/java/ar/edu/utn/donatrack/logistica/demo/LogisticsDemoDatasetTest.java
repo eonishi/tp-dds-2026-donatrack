@@ -3,10 +3,14 @@ package ar.edu.utn.donatrack.logistica.demo;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import ar.edu.utn.donatrack.logistica.*;
-import ar.edu.utn.donatrack.logistica.graphql.GraphqlDePrueba;
-import ar.edu.utn.donatrack.logistica.monitoreo.MonitorRutas;
-import ar.edu.utn.donatrack.logistica.planificacion.DonacionesRemotas;
+import ar.edu.utn.donatrack.logistica.api.graphql.GraphqlDePrueba;
+import ar.edu.utn.donatrack.logistica.domain.flota.Camion;
+import ar.edu.utn.donatrack.logistica.domain.flota.CamionRepository;
+import ar.edu.utn.donatrack.logistica.domain.flota.RepartidorRepository;
+import ar.edu.utn.donatrack.logistica.domain.monitoreo.MonitorRutas;
+import ar.edu.utn.donatrack.logistica.domain.planificacion.DonacionesRemotas;
+import ar.edu.utn.donatrack.logistica.domain.rutas.Ruta;
+import ar.edu.utn.donatrack.logistica.domain.rutas.RutaRepository;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.testtools.JavalinTest;
 import java.time.Clock;

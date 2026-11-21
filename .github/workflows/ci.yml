@@ -31,7 +31,7 @@ jobs:
           - modulo: donaciones
             main_class: ar.edu.utn.donatrack.app.DonaTrackApplication
           - modulo: logistica
-            main_class: ar.edu.utn.donatrack.logistica.MainLogistica
+            main_class: ar.edu.utn.donatrack.logistica.app.MainLogistica
 
     steps:
       - uses: actions/checkout@v4

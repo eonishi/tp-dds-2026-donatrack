@@ -1,6 +1,6 @@
 package ar.edu.utn.donatrack.logistica.security;
 
-import ar.edu.utn.donatrack.logistica.Repartidor;
+import ar.edu.utn.donatrack.logistica.domain.flota.Repartidor;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;

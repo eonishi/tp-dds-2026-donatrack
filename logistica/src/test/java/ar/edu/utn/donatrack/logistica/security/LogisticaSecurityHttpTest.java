@@ -3,7 +3,7 @@ package ar.edu.utn.donatrack.logistica.security;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import ar.edu.utn.donatrack.logistica.MainLogistica;
+import ar.edu.utn.donatrack.logistica.app.MainLogistica;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import io.javalin.Javalin;

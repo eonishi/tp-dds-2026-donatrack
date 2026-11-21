@@ -24,7 +24,7 @@ services:
       context: .
       args:
         MODULO: logistica
-        MAIN_CLASS: ar.edu.utn.donatrack.logistica.MainLogistica
+        MAIN_CLASS: ar.edu.utn.donatrack.logistica.app.MainLogistica
     env_file: .env
     environment:
       DB_SCHEMA: logistica
